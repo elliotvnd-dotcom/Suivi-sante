@@ -4,4 +4,4 @@ Application web installable (PWA) : sommeil, course, habitudes et programme NTMF
 
 - Les données sont importées depuis un fichier `.json` et restent dans le navigateur du téléphone (IndexedDB). **Ne jamais ajouter ce fichier au dépôt.**
 - `moteur.js` : stockage, import et sauvegarde. `ecrans.js` : calculs et graphiques. `reglages.js` : réglages et installation. `sw.js` : mode hors ligne.
-- À chaque modification, changer `VERSION` dans `sw.js`, sinon les téléphones gardent l'ancienne version.
+- À chaque modification, changer `VERSION` dans `sw.js` : l'application se met alors à jour seule à l'ouverture suivante avec internet.

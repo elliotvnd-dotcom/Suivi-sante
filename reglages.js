@@ -26,9 +26,11 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;etatInst(
 document.querySelectorAll('.installer button').forEach(b=>b.addEventListener('click',async()=>{if(!invite)return;invite.prompt();await invite.userChoice;invite=null;etatInst()}));etatInst();
 
 /* Hors ligne et nouvelles versions */
+/* La nouvelle version s'installe seule ; le bandeau n'apparaît que si une saisie est en cours */
+const saisie=()=>touche||oTouche||!!(D('#h-nom')?.value.trim());
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let recharge=false;const eu=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(eu&&!recharge){recharge=true;location.reload()}});
-  navigator.serviceWorker.register('sw.js').then(r=>{const v=()=>{if(r.waiting&&navigator.serviceWorker.controller)D('#maj').hidden=false};v();r.addEventListener('updatefound',()=>r.installing?.addEventListener('statechange',v));D('#maj button').addEventListener('click',()=>r.waiting?.postMessage('passe'));document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(e=>console.error(e))}
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!eu||recharge)return;if(saisie()){D('#maj').hidden=false;return}recharge=true;location.reload()});
+  navigator.serviceWorker.register('sw.js').then(r=>{D('#maj button').addEventListener('click',()=>{if(r.waiting)r.waiting.postMessage('passe');else location.reload()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(e=>console.error(e))}
 
 /* Sections repliées : le contenu se dessine à l'ouverture */
 document.querySelectorAll('details.pli').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)dash.redessine()}));
