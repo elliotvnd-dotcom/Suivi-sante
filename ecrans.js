@@ -91,8 +91,11 @@ dash.draw('tend',el=>cadre(el,['mois','objectifs'],130,'Évolution mensuelle sur
 
 document.querySelectorAll('.s [data-c]').forEach(e=>e.style.background=dash.colors[+e.dataset.c]);
 const JD=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))),plus=(s,n)=>{const d=JD(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* En-tête : compte à rebours sur Semaine et Programme, notes du mois sur Bilan */
+let onglet='semaine';const enTete=()=>{document.querySelector('#cime').hidden=onglet!=='semaine'&&onglet!=='programme';const s=document.querySelector('#scores'),o=bo();s.hidden=onglet!=='bilan'||(!!o&&o.vue!=='mois')};
+dash.onData(enTete);
 const TITRES={semaine:'Cette semaine',bilan:'Bilan',suivi:'Suivi détaillé',programme:'Programme NTMF',reglages:'Réglages'},TABS=Object.keys(TITRES);
-function ouvre(t,lien){TABS.forEach(k=>document.querySelectorAll('#'+k+'.tab').forEach(e=>{e.hidden=k!==t}));document.querySelectorAll('.s [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('#choix-periode').forEach(e=>{e.hidden=t!=='bilan'&&t!=='suivi'});document.querySelector('#titre').textContent=TITRES[t];if(lien){history.replaceState(null,'','#'+t);scrollTo(0,0)}dash.redessine()}
+function ouvre(t,lien){TABS.forEach(k=>document.querySelectorAll('#'+k+'.tab').forEach(e=>{e.hidden=k!==t}));document.querySelectorAll('.s [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('#choix-periode').forEach(e=>{e.hidden=t!=='bilan'&&t!=='suivi'});onglet=t;enTete();document.querySelector('#titre').textContent=TITRES[t];if(lien){history.replaceState(null,'','#'+t);scrollTo(0,0)}dash.redessine()}
 document.querySelectorAll('.s [data-tab]').forEach(b=>b.addEventListener('click',()=>ouvre(b.dataset.tab,true)));
 const h0=location.hash.slice(1);ouvre(TABS.includes(h0)?h0:'semaine');
 const debut12=()=>{const m=cur().mois;return (+m.slice(0,4)-1)+m.slice(4)};
@@ -124,8 +127,8 @@ dash.draw('allure',el=>cadre(el,['coeur'],230,'Fréquence cardiaque moyenne par 
 dash.calc('domaines',{inputs:['mois','objectifs'],title:'Notes par domaine',description:'Objectifs atteints par domaine, ce mois-ci et le mois précédent, sur ceux qui ont assez de données.',fn:(mois,objectifs)=>{
   const L=mois.filter(m=>m.nuits||m.jours_portes||m.sorties);if(!L.length)return [];const c=L.find(m=>m.mois===dash.params().mois)||L[L.length-1],p=mois[mois.indexOf(c)-1]||{};
   const r=(v,k)=>k==='h'?Math.round(v*60)/60:k==='1'?Math.round(v*10)/10:Math.round(v),n=(m,G)=>{const V=G.filter(k=>m[k.cle]!=null);return V.length?V.filter(k=>k.sens==='min'?r(m[k.cle],k.format)>=k.cible:r(m[k.cle],k.format)<=k.cible).length+'/'+V.length:'—'};
-  return [['Sommeil',['Sommeil']],['Récupération',['Récupération']],['Course et activité',['Course','Activité']]].map(([d,g])=>{const G=objectifs.filter(o=>g.includes(o.groupe));return {domaine:d,note:n(c,G),avant:n(p,G)}})}});
-dash.draw('notes3',el=>{const g=dash.data('domaines');const D=d3.select(el).selectAll('div').data(g.status==='ok'?g.data:[],r=>r.domaine).join(e=>{const d=e.append('div');d.append('span').attr('class','a');d.append('strong');d.append('span').attr('class','b');return d});D.select('.a').text(r=>r.domaine);D.select('strong').text(r=>r.note);D.select('.b').text(r=>`objectifs atteints, ${r.avant} le mois d’avant`)});
+  return [['Sommeil',['Sommeil']],['Récupération',['Récupération']],['Course',['Course','Activité']]].map(([d,g])=>{const G=objectifs.filter(o=>g.includes(o.groupe));return {domaine:d,note:n(c,G),avant:n(p,G)}})}});
+dash.draw('notes3',el=>{const g=dash.data('domaines');const D=d3.select(el).selectAll('div').data(g.status==='ok'?g.data:[],r=>r.domaine).join(e=>{const d=e.append('div');d.append('span').attr('class','a');d.append('strong');d.append('span').attr('class','b');return d});D.select('.a').text(r=>r.domaine);D.select('strong').each(function(r){const [a,b]=r.note.split('/');this.textContent=a;if(b){const e=document.createElement('small');e.textContent='/'+b;this.append(e)}});D.select('.b').text(r=>`${r.avant} le mois d’avant`)});
 dash.calc('mouvements',{inputs:['mois','objectifs'],title:'Plus fortes évolutions',description:'Écart avec le mois précédent, rapporté à la variation habituelle de chaque indicateur sur 24 mois. Trois hausses et trois baisses au plus.',fn:(mois,objectifs)=>{
   const L=mois.filter(m=>m.nuits||m.jours_portes||m.sorties);if(!L.length)return [];const c=L.find(m=>m.mois===dash.params().mois)||L[L.length-1],i=mois.indexOf(c),p=mois[i-1]||{};
   const f=(v,k)=>{if(k==='h'){const t=Math.round(v*60);return Math.floor(t/60)+' h '+String(t%60).padStart(2,'0')}const d=k==='1'?1:0;return (+v).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+(k==='%'?' %':'')};
@@ -177,9 +180,11 @@ dash.draw('objectif',el=>{const o=memoire.tables.objectif?.[0];el.replaceChildre
 const semC=()=>{const P=dash.data('plan').data,J=auj();return (P.find(p=>p.quand==='Dimanche'&&p.date>=J)||P[P.length-1]).sem};
 const proch=()=>{const P=dash.data('plan').data,J=auj(),F=faites();return P.find(p=>p.date>=J&&!F.has(p.id))};
 const JS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],ec=d=>Math.round((JD(d)-JD(auj()))/864e5);
-dash.draw('pquand',el=>{if(!ok('plan')){el.textContent='—';return}const p=proch();if(!p){el.textContent='Programme terminé';return}const n=ec(p.date);el.textContent=`Prochaine séance : ${n===0?'aujourd’hui':n===1?'demain':JS[JD(p.date).getUTCDay()]+' '+jr(p.date)}`});
+dash.draw('pquand',el=>{if(!ok('plan')){el.textContent='—';return}const p=proch();if(!p){el.textContent='Programme terminé';return}const n=ec(p.date);el.textContent=(n===0?'aujourd’hui':n===1?'demain':JS[JD(p.date).getUTCDay()]+' '+jr(p.date)).replace(/^./,c=>c.toUpperCase())});
 dash.draw('ptype',el=>{const p=ok('plan')&&proch();el.textContent=p?`${p.titre}, ${p.bpm}${p.dplus?', '+nb(p.dplus)+' m de montée':''}`:'—'});
-dash.draw('pdetail',el=>{const p=ok('plan')&&proch();el.textContent=p?p.detail:'—'});
+const allure=p=>p.titre.replace(/^NTMF : 42 km /,'').replace(/^\d+ km (à|dont) /,'').replace(/ à 165-175 bpm$/,'').replace(/^./,c=>c.toUpperCase());
+dash.draw('pdetail',el=>{const p=ok('plan')&&proch();el.textContent=p?`${allure(p)} · ${p.bpm}${p.dplus?' · '+nb(p.dplus)+' m D+':''}`:'Bravo pour ta préparation.'});
+dash.draw('pkm',el=>{const p=ok('plan')&&proch();el.textContent=p?nb(p.km)+' km':''});
 dash.draw('semtitre',el=>{if(!ok('plan')){el.textContent='—';return}const n=semC(),P=dash.data('plan').data.filter(p=>p.sem===n);el.textContent=`Semaine ${n} : ${nb(d3.sum(P,p=>p.km))} km, du ${jr(P[0].debut)} au ${jr(plus(P[0].debut,6))}`});
 dash.draw('semseances',el=>{if(!ok('plan')){el.replaceChildren('—');return}if(!el.querySelector('label'))el.replaceChildren();const n=semC();lignesSea(d3.select(el),()=>dash.data('plan').data.filter(p=>p.sem===n),faites())});
 /* Journal */

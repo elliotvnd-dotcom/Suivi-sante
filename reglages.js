@@ -1,6 +1,6 @@
 /* Réglages, premier lancement, sauvegarde et mises à jour de l'application */
 const D=s=>document.querySelector(s),quandL=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'jamais';
-function theme(){const t=memoire.reglages.theme||'clair',s=t==='sombre'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=s?'sombre':'clair';D('meta[name=theme-color]').content=s?'#241733':'#F6F1FC';document.querySelectorAll('[data-theme-choix]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeChoix===t))}
+function theme(){const t=memoire.reglages.theme||'clair',s=t==='sombre'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=s?'sombre':'clair';D('meta[name=theme-color]').content=s?'#0E3352':'#12456B';document.querySelectorAll('[data-theme-choix]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeChoix===t))}
 function etatReglages(){
   const plein=!!memoire.tables.mois,n=Object.keys(memoire.perso).length,r=memoire.reglages,vieux=n>0&&r.modifie&&(!r.sauve||r.modifie>r.sauve)&&Date.now()-(r.sauve||r.premier||r.modifie)>14*864e5;
   document.body.classList.toggle('vide',!plein);D('#accueil').hidden=plein;D('#app').hidden=!plein;

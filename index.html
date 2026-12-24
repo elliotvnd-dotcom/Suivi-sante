@@ -1,22 +1,24 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="clair"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;font-src 'self';connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#F6F1FC"><title>Suivi santé et activité</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#12456B"><title>Suivi santé et activité</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/icone-192.png"><link rel="stylesheet" href="style.css">
 <script defer src="d3.min.js"></script><script defer src="moteur.js"></script><script defer src="ecrans.js"></script><script defer src="reglages.js"></script></head><body>
-<main id="accueil" hidden><div class="dossard" aria-hidden="true"><span>NTMF</span><div class="big">42</div><p>kilomètres</p></div><h1>Ton suivi, gardé sur ton téléphone</h1><p>Importe ton fichier de données pour commencer. Il reste sur ce téléphone : l'application ne l'envoie nulle part.</p><label class="fichier">Importer mes données<input type="file" accept=".json,application/json" data-import></label><p class="message" hidden></p><div class="installer muet"><button type="button" class="fichier b2" hidden>Installer l'application</button><p class="manuel">Pour l'installer : menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil ».</p></div></main>
+<main id="accueil" hidden><div class="haut"><div class="cime"><div class="nb">42</div><p>kilomètres<br>à préparer</p></div><svg class="monts" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="m1" d="M0 40L48 21 86 36 150 5 196 32 238 19 300 43 352 26 400 40V97H0z"/><path class="m2" d="M0 60L70 40 128 60 210 38 280 63 340 48 400 60V97H0z"/><path class="m3" d="M0 83Q90 63 190 79T400 73V97H0z"/></svg></div><h1>Ton suivi, gardé sur ton téléphone</h1><p>Importe ton fichier de données pour commencer. Il reste sur ce téléphone : l'application ne l'envoie nulle part.</p><label class="fichier">Importer mes données<input type="file" accept=".json,application/json" data-import></label><p class="message" hidden></p><div class="installer muet"><button type="button" class="fichier b2" hidden>Installer l'application</button><p class="manuel">Pour l'installer : menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil ».</p></div></main>
 <div class="s" id="app" hidden>
-<header class="hd" id="entete">
+<div class="haut"><header class="hd" id="entete">
 <div><h1 id="titre">Cette semaine</h1><p class="mu">Données Garmin jusqu'au <span data-draw="fin">—</span></p></div>
 <div class="ctl" id="choix-periode"><div class="seg" role="group" aria-label="Type de période"><button type="button" data-vue="mois" aria-pressed="true">Mois</button><button type="button" data-vue="semaine" aria-pressed="false">Semaine</button><button type="button" data-vue="jour" aria-pressed="false">Jour</button><button type="button" data-vue="periode" aria-pressed="false">Période</button></div>
 <div class="nav"><button type="button" data-pas="-1" aria-label="Période précédente">‹</button><select data-draw="choix" id="p-mois" aria-label="Mois"></select><input type="date" id="p-date" min="2023-12-24" max="2028-12-31" aria-label="Date" hidden><input type="date" id="p-du" min="2023-12-24" max="2028-12-31" aria-label="Du" hidden><input type="date" id="p-au" min="2023-12-24" max="2028-12-31" aria-label="Au" hidden><button type="button" data-pas="1" aria-label="Période suivante">›</button></div></div>
 </header>
+<div class="cime" id="cime"><div class="nb" data-draw="jmoins">—</div><p>jours avant<br>le NTMF</p></div>
+<div class="scores" id="scores" data-draw="notes3" hidden></div>
+<svg class="monts" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="m1" d="M0 40L48 21 86 36 150 5 196 32 238 19 300 43 352 26 400 40V97H0z"/><path class="m2" d="M0 60L70 40 128 60 210 38 280 63 340 48 400 60V97H0z"/><path class="m3" d="M0 83Q90 63 190 79T400 73V97H0z"/></svg></div>
 <div class="avis" id="maj" hidden><p>Une nouvelle version de l'application est prête.</p><button type="button" class="bt">Mettre à jour</button></div>
 <div class="avis" id="rappel" hidden><p>Tes notes ont changé depuis ta dernière sauvegarde.</p><button type="button" class="bt" data-sauver>Sauvegarder</button></div>
 <section class="tab" id="semaine">
+<div class="proch" id="prochaine"><p class="mu" data-draw="pquand">—</p><h2>Prochaine séance</h2><p data-draw="pdetail">—</p><strong data-draw="pkm"></strong></div>
 <p class="ko" id="alerte-douleur" hidden><b>Douleur à surveiller.</b> Ton journal indique une douleur de 4 sur 10 ou plus, ou en nette hausse sur 7 jours. Remplace la prochaine séance par du repos ou une activité sans douleur. Si elle dure plus de quelques jours ou te fait boiter, consulte.</p>
-<div class="sum" id="prochaine"><div><div class="dossard"><span>NTMF</span><div class="big" data-draw="jmoins">—</div><p class="mu">jours restants</p></div></div>
-<div class="txt"><p class="mu" data-draw="pquand">—</p><h2 data-draw="ptype">—</h2></div></div>
 <div id="habitudes"><div class="hd"><div><h2>Tes habitudes</h2></div><div class="nav"><button type="button" data-hs="-1" aria-label="Semaine précédente">‹</button><button type="button" data-hs="1" aria-label="Semaine suivante">›</button></div></div>
 <p data-draw="hsem">—</p><p class="ko" id="h-rate" hidden>L'enregistrement a échoué. Réessaie.</p>
 <div class="wrap"><table class="hab"><thead data-draw="hjours"></thead><tbody data-draw="hgrille"></tbody></table></div>
@@ -44,7 +46,7 @@
 <section class="tab" id="bilan" hidden>
 <div class="tab" id="v-mois">
 <div class="res" id="resume"><div class="txt"><h2 data-draw="tit">—</h2><p data-draw="bil">—</p><p class="mu"><span data-draw="couv">—</span></p></div>
-<div class="n3" data-draw="notes3"></div></div>
+</div>
 <div id="b-change"><h2>Ce qui a le plus changé en un mois</h2><div class="tu" data-draw="tuiles"></div></div>
 <div id="b-actions"><h2>À faire en <span data-draw="msuiv">—</span></h2><ol class="etp" data-draw="liste" data-k="actions"></ol></div>
 
@@ -107,8 +109,7 @@
 <ul><li>Stress avant le coucher : moyenne des 3 heures avant l'endormissement, avec au moins 60 minutes mesurées.</li><li>Habitudes : une série compte les semaines d'affilée où ton objectif est atteint.</li><li>Nuit agitée : stress moyen de 35 ou plus pendant le sommeil. Sortie facile : 150 bpm de moyenne ou moins.</li><li>Le stress et les pas ne comptent que les jours où la montre est portée au moins 60 % du temps.</li><li>Pour un mois, une moyenne n'apparaît qu'avec au moins 8 nuits ou 8 jours mesurés. Sinon, la case reste vide.</li><li>Pour un mois en cours, les valeurs par semaine sont ramenées au nombre de jours écoulés.</li><li>Habitude : les douze mois précédents pour un mois, les 90 jours précédents pour une semaine, un jour ou une période.</li><li>Pour une semaine, il faut au moins 3 mesures. Au-delà de 62 jours, les graphiques regroupent les jours par semaine.</li><li>Ce suivi aide à repérer des tendances. Il ne remplace pas un avis médical.</li></ul></details>
 </section>
 <section class="tab" id="programme" hidden>
-<div class="sum" id="objectif"><div><div class="dossard"><span>NTMF</span><div class="big" data-draw="jmoins">—</div><p class="mu">jours restants</p></div></div>
-<div class="txt" data-draw="objectif"></div></div>
+<div id="objectif"><div class="txt" data-draw="objectif"></div></div>
 
 <div id="p-semaines"><h2>Semaine en cours</h2><p class="ko" id="unsaved" data-erreur hidden>La coche n'a pas pu être enregistrée. Réessaie.</p><div data-draw="seances" data-k="act"></div></div>
 
@@ -125,7 +126,7 @@
 <p class="message" hidden></p>
 <div class="bloc"><h2>Mettre à jour mes données Garmin</h2><p id="r-garmin" class="mu"></p><p>Choisis le fichier de données du mois. Tes coches et ton journal ne sont pas touchés.</p><label class="fichier">Importer un fichier<input type="file" accept=".json,application/json" data-import></label></div>
 <div class="bloc"><h2>Sauvegarder</h2><p id="r-sauve" class="mu"></p><p>Tout est enregistré sur ce téléphone seulement. Si tu en changes ou si tu effaces les données de Chrome, seule une sauvegarde permet de tout retrouver. Pour la restaurer, utilise « Importer un fichier ».</p><button type="button" class="bt" data-sauver>Télécharger une sauvegarde</button></div>
-<div class="bloc"><h2>Apparence</h2><div class="seg" role="group" aria-label="Apparence"><button type="button" data-theme-choix="clair">Claire</button><button type="button" data-theme-choix="sombre">Violet foncé</button><button type="button" data-theme-choix="auto">Comme le téléphone</button></div></div>
+<div class="bloc"><h2>Apparence</h2><div class="seg" role="group" aria-label="Apparence"><button type="button" data-theme-choix="clair">Claire</button><button type="button" data-theme-choix="sombre">Bleu nuit</button><button type="button" data-theme-choix="auto">Comme le téléphone</button></div></div>
 <div class="bloc installer"><h2>Installer l'application</h2><button type="button" class="bt" hidden>Installer sur ce téléphone</button><p class="manuel">Dans Chrome, ouvre le menu ⋮ puis touche « Ajouter à l'écran d'accueil » et « Installer ».</p></div>
 <div class="bloc"><h2>Effacer mes données</h2><p>Supprime les mesures, les coches et le journal de ce téléphone.</p><button type="button" class="bt b2 danger" id="effacer">Tout effacer</button><div id="confirme" hidden><p><b>Tu perdras tout ce qui n'est pas dans une sauvegarde.</b></p><div class="ro" style="margin-top:10px"><button type="button" class="bt b2" id="non">Annuler</button><button type="button" class="bt b2 danger" id="oui">Effacer définitivement</button></div></div></div>
 </section>
