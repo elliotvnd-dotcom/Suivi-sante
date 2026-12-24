@@ -30,6 +30,9 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let recha
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(eu&&!recharge){recharge=true;location.reload()}});
   navigator.serviceWorker.register('sw.js').then(r=>{const v=()=>{if(r.waiting&&navigator.serviceWorker.controller)D('#maj').hidden=false};v();r.addEventListener('updatefound',()=>r.installing?.addEventListener('statechange',v));D('#maj button').addEventListener('click',()=>r.waiting?.postMessage('passe'));document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(e=>console.error(e))}
 
+/* Sections repliées : le contenu se dessine à l'ouverture */
+document.querySelectorAll('details.pli').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)dash.redessine()}));
+
 /* Changement de taille ou de jour */
 let large=innerWidth,jourVu=auj(),att;addEventListener('resize',()=>{if(innerWidth===large)return;large=innerWidth;clearTimeout(att);att=setTimeout(()=>dash.redessine(),120)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auj()!==jourVu){jourVu=auj();if(!touche){D('#j-date').value=jourVu}dash.change()}});

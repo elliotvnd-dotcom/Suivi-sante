@@ -92,3 +92,16 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:16px/1.5 var
 @media(max-width:430px){.s .hab button{width:34px;height:34px}}
 @media(max-width:380px){.s .hab button{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Sections repliées */
+.plis{border-top:1px solid var(--color-border-line)}
+.s details.pli{border:0;border-bottom:1px solid var(--color-border-line);padding:0}
+.s .pli>summary,.s .sem>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:10px 0}
+.s .pli>summary::-webkit-details-marker,.s .sem>summary::-webkit-details-marker{display:none}
+.s .pli>summary b{display:block;font-size:17px;font-weight:700}.s .sem>summary b{display:block}
+.s summary small{display:block;font-size:13.5px;line-height:1.35;color:var(--color-fg-muted)}
+.s .pli>summary::after,.s .sem>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.s .pli[open]>summary::after,.s .sem[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.dedans{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:6px 0 26px}
+.dedans h2{font-size:18px}
+.s #fiche td:last-child{white-space:nowrap}.s #p-semaines .sem{border:0}
+@media(max-width:760px){.s #prochaine{grid-template-columns:128px minmax(0,1fr);gap:16px}#prochaine .dossard{width:128px}#prochaine .dossard .big{font-size:58px}#prochaine .dossard::before,#prochaine .dossard::after{width:7px;height:7px;top:16px}#prochaine h2{font-size:18px}#prochaine .txt{gap:4px}}

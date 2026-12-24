@@ -51,7 +51,7 @@ dash.draw('liste',el=>{const n=ok('mois','notes')&&dash.data('notes').data.find(
 const note=k=>el=>{const n=ok('mois','notes')&&dash.data('notes').data.find(r=>r.mois===cur().mois);el.textContent=n?n[k]:ok('mois','notes')?(k==='bilan'?'Pas de commentaire pour ce mois : les commentaires commencent en octobre 2026.':'—'):'—'};
 dash.draw('bil',note('bilan'));
 dash.draw('couv',el=>{if(!ok('mois')){el.textContent='—';return}const c=cur(),j=+c.jusquau.slice(8);el.textContent=`${c.nuits} nuits enregistrées et ${c.jours_portes} journées bien mesurées sur ${j} jours`+(j<new Date(Date.UTC(+c.mois.slice(0,4),+c.mois.slice(5),0)).getUTCDate()?', mois incomplet.':'.')});
-const lignes=(el,R,cols,cle)=>d3.select(el).selectAll('tr').data(R,r=>r[cle]).join('tr').attr('data-key',r=>r[cle]).each(function(r){d3.select(this).selectAll('td').data(cols).join('td').attr('class',k=>k==='moyenne'||k==='dplus'?'m12':k==='valeur'?'v':k==='etat'?(r.etat==='Atteint'?'ok':r.etat==='À améliorer'?'ko':'na'):null).text(k=>k==='date'?jr(r.date)+(cur().mois===r.date.slice(0,7)?'':' '+r.date.slice(0,4)):r[k])});
+const lignes=(el,R,cols,cle)=>d3.select(el).selectAll('tr').data(R,r=>r[cle]).join('tr').attr('data-key',r=>r[cle]).each(function(r){d3.select(this).selectAll('td').data(cols).join('td').attr('class',k=>k==='moyenne'||k==='precedent'||k==='dplus'?'m12':k==='valeur'?'v':k==='etat'?(r.etat==='Atteint'?'ok':r.etat==='À améliorer'?'ko':'na'):null).text(k=>k==='date'?jr(r.date)+(cur().mois===r.date.slice(0,7)?'':' '+r.date.slice(0,4)):r[k])});
 dash.draw('fiche',el=>{const g=dash.data('fiche');lignes(el,g.status==='ok'?g.data:[],['indicateur','valeur','precedent','moyenne','objectif','etat'],'indicateur')});
 dash.draw('sorties',el=>{const g=dash.data('sorties');lignes(el,g.status==='ok'?g.data:[],['date','km','allure','fc','sous150','dplus','effort'],'id')});
 function cadre(el,ids,h,label,fn){el.replaceChildren();if(!ok(...ids)){el.textContent=ids.some(i=>dash.data(i).status==='error')?'Ce graphique n’a pas pu se charger.':'—';return}
@@ -167,8 +167,8 @@ dash.draw('seances',el=>{
   if(!ok('plan')){el.replaceChildren('—');return}
   if(!el.querySelector('details'))el.replaceChildren();
   const P=dash.data('plan').data,F=faites(),J=auj(),W=d3.groups(P,p=>p.sem).map(([n,s])=>({n,s,fin:plus(s[0].debut,6)})),act=(W.find(x=>x.fin>=J)||W[W.length-1]).n;
-  const D=d3.select(el).selectAll('details').data(W,d=>d.n).join(e=>{const d=e.append('details').attr('class','sem').attr('id',x=>'semaine-'+x.n).property('open',x=>x.n===act);d.append('summary');return d});
-  D.select('summary').text(d=>`Semaine ${d.n} · ${jr(d.s[0].debut)} – ${jr(d.fin)} · ${d.s[0].phase} · ${nb(d3.sum(d.s,p=>p.km))} km · ${d.s.filter(p=>F.has(p.id)).length}/3 faites`);
+  const D=d3.select(el).selectAll('details').data(el.dataset.k==='act'?W.filter(x=>x.n===act):W,d=>d.n).join(e=>{const d=e.append('details').attr('class','sem').property('open',x=>el.dataset.k==='act'&&x.n===act);const s=d.append('summary').append('span');s.append('b');s.append('small');return d});
+  D.select('summary b').text(d=>`Semaine ${d.n} · ${nb(d3.sum(d.s,p=>p.km))} km`);D.select('summary small').text(d=>`${jr(d.s[0].debut)} – ${jr(d.fin)} · ${d.s[0].phase} · ${d.s.filter(p=>F.has(p.id)).length}/3 faites`);
   lignesSea(D,d=>d.s,F);
 });
 
