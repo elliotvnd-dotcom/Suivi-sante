@@ -1,5 +1,5 @@
 /* Garde l'application sur le téléphone pour qu'elle s'ouvre sans internet. Ne touche jamais aux données de santé. */
-const VERSION='suivi-9bfbcb57c0',FICHIERS=['./','index.html','style.css','d3.min.js','moteur.js','ecrans.js','journal.js','adapte.js','coffre.js','garmin.js','reglages.js','outfit.woff2','manifest.webmanifest','icones/icone-192.png','icones/icone-512.png','icones/icone-masque.png'];
+const VERSION='suivi-9bfbcb57c0',FICHIERS=['./','index.html','style.css','d3.min.js','moteur.js','ecrans.js','journal.js','adapte.js','coffre.js','garmin.js','connexion.js','reglages.js','outfit.woff2','manifest.webmanifest','icones/icone-192.png','icones/icone-512.png','icones/icone-masque.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FICHIERS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k.startsWith('suivi-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='passe')self.skipWaiting()});
