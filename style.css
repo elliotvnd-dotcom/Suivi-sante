@@ -193,3 +193,5 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:16px/1.5 var
 .s .cal button{background:var(--color-bg)}.s .page{background:none;border-radius:0;border-top:1px solid var(--color-border-line);padding:12px 0}.pages{gap:0}
 .bloc,.s #apparence{border:0;background:var(--color-panel);border-radius:18px;padding:16px 18px}.bloc .seg,.bloc .vign,.bloc .pastilles{background:var(--color-bg)}
 }
+/* Premier démarrage */
+#accueil h2{font-size:20px;font-weight:700;margin:0}#n-bloc{display:grid;gap:14px;justify-items:start}#n-bloc[hidden]{display:none}#n-bloc ol{margin:0;padding-left:22px;display:grid;gap:8px}#n-form{width:100%;margin:0}#n-form[hidden]{display:none}#accueil summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent)}#accueil details>*+*{margin-top:12px}#accueil details p{margin-bottom:12px}#accueil button.fichier{border:0;font:650 16px var(--font-anthropic-sans)}#accueil .mu{color:var(--color-fg-muted)}#accueil .ko{color:var(--color-bad)}#n-cle{width:100%}#n-bienvenue .bt{justify-self:start}
