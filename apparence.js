@@ -11,7 +11,7 @@ const styleA=()=>{const v=memoire.reglages.style||document.documentElement.datas
 /* Ouvre les volets qui contiennent un bloc avant d'y aller */
 const deplie=s=>{const e=iq(s);for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;return e};
 /* Déplacement des blocs : un repère garde la place d'origine, pour revenir exactement au style d'avant */
-const PLACES=[['#p-semaines','#e-volume','avant'],['#p-tout','#e-g-courses','avant'],['#c-race','#e-g-courses .dedans'],['#p-courses','#e-g-courses .dedans'],['#p-suite','#e-g-courses .dedans'],['#objectif','#e-g-objectif .dedans'],['#p-depart','#e-g-objectif .dedans'],['#p-conseils','#e-g-conseils .dedans']],reperes=new Map();
+const PLACES=[['#p-semaines','#e-volume','avant'],['#p-charge','#e-lignes','avant'],['#p-tout','#e-g-courses','avant'],['#c-race','#e-g-courses .dedans'],['#p-courses','#e-g-courses .dedans'],['#p-suite','#e-g-courses .dedans'],['#objectif','#e-g-objectif .dedans'],['#p-depart','#e-g-objectif .dedans'],['#p-conseils','#e-g-conseils .dedans']],reperes=new Map();
 function placeE(oui){for(const [s,cible,ou] of PLACES){const e=iq(s);if(oui&&!reperes.has(s)){const r=document.createComment(s);e.before(r);reperes.set(s,r);ou?iq(cible).before(e):iq(cible).append(e)}}
   if(!oui)for(const [s] of [...PLACES].reverse()){const r=reperes.get(s);if(r){r.replaceWith(iq(s));reperes.delete(s)}}}
 function apparence(){const R=document.documentElement,s=styleA(),c=couleurA(),avant=R.dataset.style;R.dataset.couleur=c[0];R.dataset.style=s;

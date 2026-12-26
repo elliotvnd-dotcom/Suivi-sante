@@ -6,7 +6,7 @@ const baseNeuve=()=>({notes:[],plan:[{id:'neuf',sem:1,debut:auj(),date:auj(),typ
 const neuf=()=>memoire.tables.plan?.[0]?.id==='neuf';
 /* L'objectif provisoire : jamais proposé comme course d'entraînement, il disparaît dès qu'une vraie course est choisie */
 async function poseNeuf(){if(memoire.perso['course/choix'])return;const J=auj(),l=lundiD(J),debut=l===J?J:plus(l,7);
-  await fiche('course','choix').set({id:'forme',nom:'Objectif 10 km',type:'R',km:10,dplus:0,date:plus(debut,69),debut,n:10,...depart(debut),defaut:true})}
+  await fiche('course','choix').set({id:'forme',nom:'Objectif forme',type:'R',km:10,dplus:0,date:plus(debut,69),debut,n:10,...depart(debut),defaut:true})}
 const nDit=(t,ko)=>{const e=iq('#n-etat');e.textContent=t||'';e.className=ko?'ko':'mu';e.hidden=!t};
 const nPret=async()=>{await poseNeuf();etatReglages();rendVerrou();ouvre('courses',true);montreV('venir');dash.redessine()};
 async function lanceNeuf(){const F=iq('#n-form'),R=iq('#n-reprendre');F.hidden=true;R.hidden=true;nDit('Connexion à Garmin…');let ecran=null;try{ecran=await navigator.wakeLock?.request('screen')}catch{}
