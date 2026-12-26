@@ -45,8 +45,8 @@ dash.draw('imois',el=>{const [a,m]=[+iMois.slice(0,4),+iMois.slice(5)],n=new Dat
 /* Dernières pages */
 const contexte=d=>{const j=ok('jours')&&dash.data('jours').data.find(x=>x.date===d);if(!j)return '';const k=ok('courses')?dash.data('courses').data.filter(c=>c.date===d).reduce((x,c)=>x+c.km,0):0;
   return [j.heures!=null&&'Nuit d’avant : '+hm(j.heures),j.stress_jour!=null&&'stress '+Math.round(j.stress_jour),k>0&&'course de '+nb(k,1)+' km'].filter(Boolean).join(' · ')};
-dash.draw('ipages',el=>{const R=[...pages()].sort((a,b)=>a.id<b.id?1:-1);iq('#i-plus').hidden=R.length<=iNb;
-  el.replaceChildren(...(R.length?R.slice(0,iNb).map(p=>{const a=elt('button','page');a.type='button';const h=elt('span','ph');h.append(elt('b','',enLettres(p.id)));if(p.note)h.append(elt('span','pt niv'+p.note,NOTES[p.note]));a.append(h);if(p.texte)a.append(elt('span','px',p.texte));const c=contexte(p.id);if(c)a.append(elt('small','',c));a.addEventListener('click',()=>iVers(p.id,true));return a}):[elt('p','mu','Tes pages apparaîtront ici.')]))});
+dash.draw('ipages',el=>{const f=simple(iq('#i-cherche').value.trim()),R=[...pages()].sort((a,b)=>a.id<b.id?1:-1).filter(p=>!f||simple([p.texte,NOTES[p.note]||'',enLettres(p.id),MO[+p.id.slice(5,7)-1]].join(' ')).includes(f));iq('#i-trouve').textContent=f?`${R.length} page${R.length>1?'s':''} trouvée${R.length>1?'s':''}`:'';iq('#i-plus').hidden=R.length<=iNb;
+  el.replaceChildren(...(R.length?R.slice(0,iNb).map(p=>{const a=elt('button','page');a.type='button';const h=elt('span','ph');h.append(elt('b','',enLettres(p.id)));if(p.note)h.append(elt('span','pt niv'+p.note,NOTES[p.note]));a.append(h);if(p.texte)a.append(elt('span','px',p.texte));const c=contexte(p.id);if(c)a.append(elt('small','',c));a.addEventListener('click',()=>iVers(p.id,true));return a}):[elt('p','mu',f?'Aucune page ne contient ces mots.':'Tes pages apparaîtront ici.')]))});
 
 /* Lien entre la note du jour et les mesures : corrélation de rangs, avec un seuil qui dépend du nombre de journées */
 const rangs=V=>{const o=V.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]),r=[];for(let i=0;i<o.length;){let j=i;while(j<o.length&&o[j][0]===o[i][0])j++;for(let k=i;k<j;k++)r[o[k][1]]=(i+j-1)/2;i=j}return r};
@@ -67,3 +67,15 @@ dash.draw('humeur',el=>{const g=dash.data('humeur');if(g.status!=='ok'){el.textC
   el.append(elt('p','',F.length?(F[0].apres?`Après tes journées les mieux notées, ${F[0].phrase}.`:`Tu notes mieux tes journées quand ${F[0].phrase}.`)+(F[0].force==='Possible'?' À confirmer avec plus de journées.':''):'Pour l’instant, aucun lien clair entre tes notes et tes mesures.'));
   const w=elt('div','wrap'),t=elt('table'),h=t.createTHead().insertRow();['Moyenne','Notes 4-5','Notes 1-3','Lien'].forEach(x=>h.append(elt('th','',x)));const c=t.createTBody();let q0='';
   for(const l of L){if(l.groupe!==q0){q0=l.groupe;const r=c.insertRow(),x=elt('th','grp',q0);x.colSpan=4;x.scope='rowgroup';r.append(x)}const r=c.insertRow();r.append(elt('td','',l.nom),elt('td','',l.haut),elt('td','',l.bas),elt('td','f'+l.force,l.force))}w.append(t);el.append(w)});
+
+/* Recherche dans les pages */
+const simple=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+iq('#i-cherche').addEventListener('input',()=>{iNb=5;dash.draw('ipages')});
+
+/* Humeur du mois, dans le Bilan */
+dash.draw('humois',el=>{el.replaceChildren();if(coffreFerme){el.append(elt('p','mu','Ton journal est verrouillé. Ouvre-le avec ton code pour voir cette partie.'));return}if(!ok('mois'))return;
+  const m=cur().mois,N=pages().filter(p=>p.note),de=x=>N.filter(p=>p.id.startsWith(x)).map(p=>p.note),moy=V=>V.reduce((a,b)=>a+b,0)/V.length,av=k=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1-k,1)).toISOString().slice(0,7),V=de(m),W=de(av(1));
+  if(!V.length){el.append(elt('p','','Aucune journée notée ce mois-ci.'));return}
+  el.append(elt('p','',`${V.length} journée${V.length>1?'s':''} notée${V.length>1?'s':''}, ${nb(moy(V),1)} sur 5 en moyenne${W.length>=3&&V.length>=3?`, contre ${nb(moy(W),1)} en ${nm(av(1))}`:''}.`));
+  const r=elt('div','rep');for(let i=5;i;i--){const n=V.filter(v=>v===i).length,b=elt('span','rb'),f=elt('i','niv'+i);f.style.width=100*n/V.length+'%';b.append(f);r.append(elt('span','',NOTES[i]),b,elt('span','',String(n)))}el.append(r);
+  const H=[5,4,3,2,1,0].map(k=>[av(k),de(av(k))]).filter(x=>x[1].length>=3);if(H.length>=2){el.append(elt('h3','','Moyenne par mois'));const h=elt('div','rep');for(const [x,U] of H){const b=elt('span','rb'),f=elt('i','niv'+Math.round(moy(U)));f.style.width=20*moy(U)+'%';b.append(f);h.append(elt('span','',MC[+x.slice(5)-1].replace(/^./,c=>c.toUpperCase())),b,elt('span','',nb(moy(U),1)))}el.append(h)}});

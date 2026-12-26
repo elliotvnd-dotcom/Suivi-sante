@@ -2,17 +2,30 @@
 const D=s=>document.querySelector(s),quandL=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'jamais';
 function theme(){const t=memoire.reglages.theme||'clair',s=t==='sombre'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=s?'sombre':'clair';D('meta[name=theme-color]').content=s?'#0E3352':'#12456B';document.querySelectorAll('[data-theme-choix]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeChoix===t))}
 function etatReglages(){
-  const plein=!!memoire.tables.mois,n=Object.keys(memoire.perso).length,r=memoire.reglages,vieux=n>0&&r.modifie&&(!r.sauve||r.modifie>r.sauve)&&Date.now()-(r.sauve||r.premier||r.modifie)>14*864e5;
+  const plein=!!memoire.tables.mois,n=Object.keys(memoire.perso).length,r=memoire.reglages,vieux=n>0&&r.modifie&&(!r.sauve||r.modifie>r.sauve)&&Date.now()-(r.sauve||r.premier||r.modifie)>7*864e5;
   document.body.classList.toggle('vide',!plein);D('#accueil').hidden=plein;D('#app').hidden=!plein;
   D('#r-garmin').textContent=plein?'Données Garmin jusqu’au '+quandL(memoire.tables.mois.at(-1).jusquau+'T12:00:00')+'. Dernier import : '+quandL(r.importe)+'.':'';
   D('#r-sauve').textContent=(n?`${n} élément${n>1?'s':''} enregistré${n>1?'s':''} : coches, journal et réglages. `:'Aucune note personnelle pour l’instant. ')+'Dernière sauvegarde : '+quandL(r.sauve)+'.';
-  D('#rappel').hidden=!vieux;theme()}
+  D('#rappel').hidden=!vieux;D('#rappel p').textContent=r.coffre?'Ta dernière sauvegarde a plus d’une semaine.':'Tes notes ne sont que sur ce téléphone. Protège-les par une sauvegarde.';
+  D('#mdp-etat').textContent=r.coffre?'Mot de passe défini : tes sauvegardes sont chiffrées.':'Choisis un mot de passe : sans lui, personne ne pourra lire tes sauvegardes.';D('#mdp-changer').open=!r.coffre||D('#mdp-changer').open;D('#mdp-titre').textContent=r.coffre?'Changer le mot de passe':'Créer le mot de passe';D('#sauve-boutons').hidden=!r.coffre;
+  D('#code-form').hidden=!!r.code;D('#code-retirer').hidden=!r.code;D('#code-etat').textContent=r.code?'Un code protège la page Journal.':'Sans code, toute personne qui a ton téléphone déverrouillé peut lire ton journal.';theme()}
 document.addEventListener('reglages',etatReglages);
 const dit=(t,ko)=>{document.querySelectorAll('.message').forEach(e=>{e.textContent=t;e.className='message '+(ko?'ko':'ok');e.hidden=!t})};
-document.querySelectorAll('input[data-import]').forEach(i=>i.addEventListener('change',async()=>{const f=i.files[0];if(!f)return;dit('Lecture du fichier…');
-  try{const avant=!!memoire.tables.mois,r=await importe(await f.text());if(!memoire.reglages.premier)await regle('premier',Date.now());navigator.storage?.persist?.();dit(`C’est importé.${r.notes?` ${r.notes} notes personnelles restaurées.`:''}`);etatReglages();if(!avant){ouvre('semaine');scrollTo(0,0)}dash.redessine()}
-  catch(e){dit(e.message||'L’import a échoué.',true)}i.value=''}));
-document.querySelectorAll('[data-sauver]').forEach(b=>b.addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([sauvegarde()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='sauvegarde-suivi-'+auj()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);regle('sauve',Date.now());dit('Sauvegarde envoyée dans tes téléchargements. Garde-la ailleurs que sur ce téléphone.')}));
+let attente=null;const apres=async(r,avant)=>{if(!memoire.reglages.premier)await regle('premier',Date.now());navigator.storage?.persist?.();dit(`C’est importé.${r.notes?` ${r.notes} notes personnelles restaurées.`:''}`);etatReglages();rendVerrou();if(!avant){ouvre('semaine');scrollTo(0,0)}dash.redessine()};
+/* Le zip Garmin est lu dans un fil séparé, puis comparé à ce qui est déjà là avant de le remplacer */
+const garmin=f=>new Promise((ok,ko)=>{const w=new Worker('garmin.js');w.onmessage=e=>{const d=e.data;if(d.etape)dit(d.etape+(d.part?' '+Math.round(100*d.part)+' %':''));else{w.terminate();d.erreur?ko(new Error(d.erreur)):ok(d.fini)}};w.onerror=()=>{w.terminate();ko(new Error('La lecture du zip a échoué.'))};w.postMessage(f)});
+async function importeGarmin(f){
+  if(!memoire.tables.plan)throw new Error('Commence par ton fichier de données ou ta sauvegarde. Le zip Garmin servira ensuite pour les mises à jour.');
+  const T=await garmin(f),A=memoire.tables.jours,M=new Map(T.jours.map(j=>[j.date,j])),finA=memoire.tables.mois.at(-1).jusquau,fin=T.mois.at(-1).jusquau;
+  if(fin<finA)throw new Error(`Cet export s’arrête au ${quandL(fin+'T12:00:00')}, avant tes données actuelles. Rien n’a été changé.`);
+  const N=A.filter(j=>j.heures!=null&&j.date<finA),pareil=N.filter(j=>{const x=M.get(j.date);return x&&x.heures!=null&&Math.abs(x.heures-j.heures)<.05}).length;
+  if(N.length&&pareil<.9*N.length)throw new Error(`Seulement ${pareil} nuits sur ${N.length} correspondent à tes données actuelles. Par prudence, rien n’a été changé : envoie ce zip à Claude pour vérification.`);
+  return importe(JSON.stringify({format:FORMAT,version:1,tables:T}))}
+document.querySelectorAll('input[data-import]').forEach(i=>i.addEventListener('change',async()=>{const f=i.files[0];if(!f)return;dit('Lecture du fichier…');const avant=!!memoire.tables.mois;let ecran=null;
+  try{const t=new Uint8Array(await f.slice(0,2).arrayBuffer());if(t[0]===80&&t[1]===75){try{ecran=await navigator.wakeLock?.request('screen')}catch{}await apres(await importeGarmin(f),avant)}
+    else{const x=await f.text();let o=null;try{o=JSON.parse(x)}catch{}if(o?.format===CH){attente=o;dit('');document.querySelectorAll('.mdp-ouvre').forEach(e=>{e.hidden=false});i.closest('.bloc,main').querySelector('.mdp-ouvre input').focus()}else await apres(await importe(x),avant)}}
+  catch(e){dit(e.message||'L’import a échoué.',true)}ecran?.release?.();i.value=''}));
+document.querySelectorAll('.mdp-ouvre').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();if(!attente)return;const k=f.querySelector('input'),avant=!!memoire.tables.mois;dit('Ouverture de la sauvegarde…');try{const r=await ouvreSauve(attente,k.value);attente=null;k.value='';document.querySelectorAll('.mdp-ouvre').forEach(x=>{x.hidden=true});await apres(r,avant)}catch(x){dit(x.message||'La restauration a échoué.',true)}}));
 document.querySelectorAll('[data-theme-choix]').forEach(b=>b.addEventListener('click',()=>{regle('theme',b.dataset.themeChoix)}));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
 D('#effacer').addEventListener('click',()=>{D('#confirme').hidden=false;D('#effacer').hidden=true;D('#non').focus()});
@@ -38,4 +51,4 @@ document.querySelectorAll('details.pli').forEach(d=>d.addEventListener('toggle',
 /* Changement de taille ou de jour */
 let large=innerWidth,jourVu=auj(),att;addEventListener('resize',()=>{if(innerWidth===large)return;large=innerWidth;clearTimeout(att);att=setTimeout(()=>dash.redessine(),120)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auj()!==jourVu){jourVu=auj();if(!touche){D('#j-date').value=jourVu}if(!iTouche)iCharge(jourVu);dash.change()}});
-demarre().then(()=>{etatReglages();dash.redessine()}).catch(()=>{D('#accueil').hidden=false;dit('Le stockage de ce navigateur est bloqué. Ouvre l’application dans Chrome, hors navigation privée.',true)});
+demarre().then(()=>{coffreFerme=!!memoire.reglages.code;rendVerrou();etatReglages();dash.redessine()}).catch(()=>{D('#accueil').hidden=false;dit('Le stockage de ce navigateur est bloqué. Ouvre l’application dans Chrome, hors navigation privée.',true)});
