@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#12456B"><title>Suivi santé et activité</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/icone-192.png"><link rel="stylesheet" href="style.css">
 <script defer src="d3.min.js"></script><script defer src="moteur.js"></script><script defer src="ecrans.js"></script><script defer src="journal.js"></script><script defer src="catalogue.js"></script><script defer src="courses.js"></script><script defer src="references.js"></script><script defer src="niveau.js"></script>
-<script defer src="choix.js"></script><script defer src="etapes.js"></script><script defer src="programme.js"></script><script defer src="accueil.js"></script><script defer src="adapte.js"></script><script defer src="coffre.js"></script><script defer src="connexion.js"></script><script defer src="nouveau.js"></script><script defer src="foster.js"></script><script defer src="apparence.js"></script><script defer src="reglages.js"></script></head><body>
+<script defer src="choix.js"></script><script defer src="etapes.js"></script><script defer src="programme.js"></script><script defer src="accueil.js"></script><script defer src="adapte.js"></script><script defer src="coffre.js"></script><script defer src="connexion.js"></script><script defer src="nouveau.js"></script><script defer src="foster.js"></script><script defer src="apparence.js"></script><script defer src="carte.js"></script><script defer src="styles.js"></script><script defer src="reglages.js"></script></head><body>
 <main id="accueil" hidden><div class="haut"><div class="cime"><div class="nb">42</div><p>kilomètres<br>à préparer</p></div><svg class="monts" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="m1" d="M0 40L48 21 86 36 150 5 196 32 238 19 300 43 352 26 400 40V97H0z"/><path class="m2" d="M0 60L70 40 128 60 210 38 280 63 340 48 400 60V97H0z"/><path class="m3" d="M0 83Q90 63 190 79T400 73V97H0z"/></svg></div><h1>Ton suivi, gardé sur ton téléphone</h1><p>Sommeil, récupération et programme de course, à partir de ta montre Garmin. Tes données restent sur ce téléphone.</p>
 <button type="button" class="fichier" id="n-choisir">Commencer avec ma Garmin</button>
 <div id="n-bloc" hidden><h2>Connecter ta Garmin</h2><ol><li>Sur un ordinateur ou dans Chrome, ouvre <b>connect.garmin.com</b> et connecte-toi.</li><li>Dans les paramètres, choisis <b>Clé API personnelle</b>, puis crée une clé. Elle ne s'affiche qu'une fois.</li><li>Colle-la ici. L'app lit tes 4 derniers mois, en 3 à 5 minutes.</li></ol>
@@ -18,14 +18,17 @@
 <div class="ctl" id="choix-periode"><div class="seg" role="group" aria-label="Type de période"><button type="button" data-vue="mois" aria-pressed="true">Mois</button><button type="button" data-vue="semaine" aria-pressed="false">Semaine</button><button type="button" data-vue="jour" aria-pressed="false">Jour</button><button type="button" data-vue="periode" aria-pressed="false">Période</button></div>
 <div class="nav"><button type="button" data-pas="-1" aria-label="Période précédente">‹</button><select data-draw="choix" id="p-mois" aria-label="Mois"></select><input type="date" id="p-date" min="2023-12-24" max="2028-12-31" aria-label="Date" hidden><input type="date" id="p-du" min="2023-12-24" max="2028-12-31" aria-label="Du" hidden><input type="date" id="p-au" min="2023-12-24" max="2028-12-31" aria-label="Au" hidden><button type="button" data-pas="1" aria-label="Période suivante">›</button></div></div>
 <b class="jours e-seul" id="e-jours" data-draw="ejours"></b></header>
+<div class="t-zone e-seul" data-ou="haut" data-draw="tema"></div>
 <div class="cime" id="cime"><div class="nb" data-draw="jmoins">—</div><p>jours avant<br><span data-draw="cnom">le NTMF</span></p></div>
 <div class="scores" id="scores" data-draw="notes3" hidden></div>
 <svg class="monts" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path class="m1" d="M0 40L48 21 86 36 150 5 196 32 238 19 300 43 352 26 400 40V97H0z"/><path class="m2" d="M0 60L70 40 128 60 210 38 280 63 340 48 400 60V97H0z"/><path class="m3" d="M0 83Q90 63 190 79T400 73V97H0z"/></svg></div>
 <div class="avis" id="maj" hidden><p>Une nouvelle version de l'application est prête.</p><button type="button" class="bt">Mettre à jour</button></div>
 <div class="avis" id="rappel" hidden><p>Tes notes ont changé depuis ta dernière sauvegarde.</p><button type="button" class="bt" data-sauver>Sauvegarder</button></div>
 <section class="tab" id="semaine">
+<div class="t-zone e-seul" data-ou="semaine" data-draw="tema"></div>
 <div class="proch" id="prochaine"><p class="mu" data-draw="pquand">—</p><h2>Prochaine séance</h2><p data-draw="pdetail">—</p><strong data-draw="pkm"></strong><button type="button" class="bt" id="p-fait" hidden>C’est fait</button><button type="button" class="bt b2 e-seul" id="p-detail">Détail</button></div>
 <p class="ko" id="alerte-douleur" hidden><b>Douleur à surveiller.</b> Ton journal indique une douleur de 4 sur 10 ou plus, ou en nette hausse sur 7 jours. Remplace la prochaine séance par du repos ou une activité sans douleur. Si elle dure plus de quelques jours ou te fait boiter, consulte.</p>
+<div class="t-zone e-seul" data-ou="semaine2" data-draw="tema"></div>
 <div class="carte" id="a-effort" data-draw="aeffort" hidden></div>
 <div class="carte" id="ajust" hidden><div class="hum" data-draw="ajust"></div></div>
 <button type="button" class="cl" id="a-but" hidden><span><small>Coach</small><b>Choisis ton objectif de course</b></span><strong>›</strong></button>
@@ -81,6 +84,7 @@
 <div class="e-seul seg large" id="e-vues" role="group" aria-label="Partie du bilan"><button type="button" data-e-vue="resume">Résumé</button><button type="button" data-e-vue="nuits">Nuits</button><button type="button" data-e-vue="course">Course</button><button type="button" data-e-vue="habitudes">Habitudes</button></div>
 <div class="res" id="resume" data-b="resume"><div class="txt"><h2 data-draw="tit">—</h2><p data-draw="bil">—</p><p class="mu"><span data-draw="couv">—</span></p></div>
 </div>
+<div class="t-zone e-seul" data-ou="bilan" data-draw="tema" data-b="resume"></div>
 <div class="e-seul carte" id="e-scores" data-b="resume"><h2>Tes objectifs du mois</h2><div class="barres" data-draw="escores"></div></div>
 <div id="b-change" data-b="resume"><h2>Ce qui a le plus changé en un mois</h2><div class="tu" data-draw="tuiles"></div></div>
 <div id="b-actions" data-b="resume"><h2>À faire en <span data-draw="msuiv">—</span></h2><ol class="etp" data-draw="liste" data-k="actions"></ol></div>
@@ -135,6 +139,7 @@
 </div>
 </section>
 <section class="tab" id="programme" hidden>
+<div class="t-zone e-seul" data-ou="programme" data-draw="tema"></div>
 <div class="e-seul carte" id="e-volume"><div class="tete"><h2 id="e-vol-t">Ton programme</h2><span class="mu">Kilomètres par semaine</span></div><div data-draw="evol"></div></div>
 <div class="e-seul plis" id="e-lignes"><details class="pli" id="e-g-courses"><summary><span><b>Mes courses</b><small id="e-c-r"></small></span></summary><div class="dedans"></div></details><details class="pli" id="e-g-objectif"><summary><span><b>Objectif et réglages</b><small id="e-o-r"></small></span></summary><div class="dedans"></div></details><details class="pli" id="e-g-conseils"><summary><span><b>Conseils et repères</b><small>Allures, renforcement, alimentation, règles</small></span></summary><div class="dedans"></div></details></div>
 <button type="button" class="cl" id="c-race" data-draw="crace"></button>
@@ -173,6 +178,7 @@
 <div class="seg large" role="group" aria-label="Courses affichées"><button type="button" data-volet="venir" aria-pressed="true">Courses à venir</button><button type="button" data-volet="sorties" aria-pressed="false">Mes sorties</button></div>
 <div id="cv-venir" class="pile2"><p class="mu">Les courses des Hauts-de-France. Touche une course pour voir sa fiche et son programme.</p>
 <input type="search" id="f-q" data-f="q" placeholder="Chercher un nom ou une ville" aria-label="Chercher une course">
+<div class="t-zone e-seul" data-ou="courses" data-draw="tema"></div>
 <div class="e-seul puces" id="e-puces" role="group" aria-label="Distance"></div>
 <div class="filtres"><select id="f-dist" data-f="dist" aria-label="Distance"><option value="">Toutes distances</option></select><select id="f-dep" data-f="dep" aria-label="Département"><option value="">Tous départements</option></select><select id="f-mois" data-f="mois" aria-label="Mois"><option value="">Tous les mois</option></select><select id="f-type" data-f="type" aria-label="Type"><option value="">Trail et route</option></select></div>
 <div class="tete"><p id="f-n" role="status"></p><button type="button" class="lien e-seul" id="e-filtres" aria-expanded="false">Plus de filtres</button></div><div class="cls" data-draw="races"></div>
@@ -197,7 +203,7 @@
 <p class="message" hidden></p>
 <div class="bloc" id="apparence"><h2>Apparence</h2><div class="tete"><h3>Style</h3><span class="mu" id="ap-style"></span></div><div class="galerie" id="ap-styles" role="group" aria-label="Style"></div>
 <div class="tete"><h3>Couleur</h3><span class="mu" id="ap-coul"></span></div><div class="pastilles" id="ap-couleurs" role="group" aria-label="Couleur"></div>
-<h3>Luminosité</h3><div class="seg" role="group" aria-label="Luminosité"><button type="button" data-theme-choix="clair">Claire</button><button type="button" data-theme-choix="sombre">Sombre</button><button type="button" data-theme-choix="auto">Automatique</button></div>
+<h3>Luminosité</h3><div class="seg" role="group" aria-label="Luminosité"><button type="button" data-theme-choix="clair">Claire</button><button type="button" data-theme-choix="sombre">Sombre</button><button type="button" data-theme-choix="auto">Automatique</button></div><p class="mu" id="ap-nuit" hidden>Ce style est toujours sombre.</p>
 <p class="mu">Le changement est immédiat. Tes données, ton programme et tes coches ne bougent pas. Le vert des progrès reste le même partout.</p><button type="button" class="bt b2" id="ap-origine">Revenir au style d'origine</button></div>
 <div class="bloc"><h2>Connexion à Garmin</h2><p id="g-etat"></p><p class="mu" id="g-dit" role="status" hidden></p><p class="ko" id="g-erreur" hidden></p>
 <form class="champs" id="g-form" hidden><input type="password" id="g-cle" autocomplete="off" placeholder="Ta clé Garmin" aria-label="Clé personnelle Garmin"><button type="submit" class="bt">Connecter</button><details><summary>Où trouver la clé ?</summary><p>Sur le site Garmin Connect, ouvre Paramètres, puis Clé API personnelle, et crée une clé. Elle ne s'affiche qu'une fois : copie-la ici aussitôt. Elle reste sur ce téléphone et n'est pas dans tes sauvegardes.</p></details></form>

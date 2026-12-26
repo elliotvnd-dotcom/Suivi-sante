@@ -55,7 +55,7 @@ dash.draw('charge',el=>{const X=etatF(),p=(t,c='')=>el.append(elt('p',c,t));el.r
   if(!toutesC().length){p('Elle se calculera dès ta première course : effort ressenti × durée.','mu');return}
   const g=elt('div','cg deux');for(const [t,v] of [['Cette semaine',nb(X.S.charge)+(X.prevu?` / ${nb(X.prevu)}`:'')],['Moyenne, 6 semaines',nb(X.six)],['Monotonie, 7 jours',X.J7.mono==null?'—':nb(X.J7.mono,1)],['Contrainte, 7 jours',X.J7.contr?nb(X.J7.contr):'—']]){const d=elt('div','');d.append(elt('small','',t),elt('b','',v));g.append(d)}el.append(g);
   const F=X.F,trop=F.filter(x=>x.trop).length;let dit;
-  if(X.tropF)dit=['Tes jours faciles sont trop durs. C’est l’erreur la plus fréquente chez les coureurs : elle fatigue sans faire progresser. Ralentis franchement, marche si besoin.','avert'];
+  if(X.tropF)dit=['Tes jours faciles sont trop durs. C’est une erreur très fréquente chez les coureurs : elle fatigue sans faire progresser. Ralentis franchement, marche si besoin.','avert'];
   else if(X.contrH)dit=[`Ta contrainte dépasse de loin ce que tu as déjà encaissé sans souci (${nb(X.haut)}). Prends un jour de repos de plus, puis une sortie courte et facile.`,'avert'];
   else if(X.prevu&&X.S.charge>X.prevu*1.25)dit=['Tu es nettement au-dessus de la charge prévue cette semaine. N’ajoute rien.','avert'];
   else if(X.prevu&&X.S.charge)dit=[`Tu as fait ${nb(100*X.S.charge/X.prevu)} % de la charge prévue cette semaine. Continue comme ça.`,''];
@@ -67,10 +67,10 @@ dash.draw('chargeg',el=>cadre(el,['courses','mois'],210,'Charge par semaine sur 
   on(s.append('g').selectAll('rect').data(D.filter(r=>r.prevu)).join('rect').attr('x',r=>x(r.debut)).attr('width',B).attr('y',r=>y(r.prevu)).attr('height',r=>h-26-y(r.prevu)).style('fill','var(--cds-chart-muted)'),t);
   on(s.append('g').selectAll('rect').data(D.filter(r=>r.charge)).join('rect').attr('x',r=>x(r.debut)+B*.18).attr('width',B*.64).attr('y',r=>y(r.charge)).attr('height',r=>h-26-y(r.charge)).attr('rx',2).style('fill',dash.colors[0]),t);
   s.append('g').selectAll('circle').data(D.filter(r=>r.suite)).join('circle').attr('cx',r=>x(r.debut)+B/2).attr('cy',r=>y(Math.max(r.charge,r.prevu))-8).attr('r',4).style('fill','var(--color-bad)');
-  D.forEach((r,i)=>{if(i%4===0||i===D.length-1&&i%4>1)s.append('text').attr('x',x(r.debut)+B/2).attr('y',h-6).attr('text-anchor','middle').text(jr(r.debut))})}));
+  D.forEach((r,i)=>{if(i%4===0||i===D.length-1&&i%4>1)s.append('text').attr('x',x(r.debut)+B/2).attr('y',h-6).attr('text-anchor',i===0?'start':i===D.length-1?'end':'middle').text(jr(r.debut))})}));
 dash.draw('chargep',el=>{const X=etatF(),L=[];el.replaceChildren();L.push(X.haut?`Contrainte la plus haute que tu as encaissée sans maladie ni douleur dans les 10 jours : ${nb(X.haut)}.`:'Il faut au moins 4 semaines d’entraînement pour connaître la contrainte que tu supportes.');
   if(X.durs.length)L.push(`${X.durs.length} semaine${X.durs.length>1?'s ont':' a'} été suivie${X.durs.length>1?'s':''} d’une maladie ou d’une douleur, avec une contrainte de ${X.durs.map(x=>nb(x.contr)).slice(-4).join(', ')}.`);else L.push('Aucune maladie ni douleur notée dans ton journal après une semaine d’entraînement. Note-les dans « Détails du soir » : c’est ce qui rend ce repère personnel.');
-  const b=baseF(principale().debut),P=ok('plan')?dash.data('plan').data:[],r=P.filter(p=>p.avantF);if(b.six)L.push(`Charge habituelle retenue au départ du programme : ${nb(b.six)} par semaine.`);if(r.length)L.push(`${r.length} séance${r.length>1?'s ont':' a'} été raccourcie${r.length>1?'s':''} pour que la charge monte plus doucement : ${r.slice(0,4).map(p=>`${jr(p.date)}, ${kmP(p.km)} km au lieu de ${kmP(p.avantF)}`).join(' ; ')}${r.length>4?'…':''}.`);L.forEach(t=>el.append(elt('p','',t)))});
+  const b=baseF(principale().debut),P=ok('plan')?dash.data('plan').data:[],r=P.filter(p=>p.avantF);if(b.six)L.push(`Charge habituelle retenue au départ du programme : ${nb(b.six)} par semaine.`);if(r.length)L.push(`${r.length} séance${r.length>1?'s ont':' a'} été raccourcie${r.length>1?'s':''} pour que la charge monte plus doucement : ${r.slice(0,4).map(p=>`${jr(p.date)}, ${kmP(p.km)} km au lieu de ${kmP(p.avantF)}`).join(' ; ')}${r.length>4?'…':'.'}`);L.forEach(t=>el.append(elt('p','',t)))});
 
 /* Une séance sans course : elle compte aussi dans la charge */
 iq('#f-date').value=auj();iq('#f-date').max=auj();
