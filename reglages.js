@@ -20,6 +20,7 @@ async function importeGarmin(f){
   if(fin<finA)throw new Error(`Cet export s’arrête au ${quandL(fin+'T12:00:00')}, avant tes données actuelles. Rien n’a été changé.`);
   const N=A.filter(j=>j.heures!=null&&j.date<finA),pareil=N.filter(j=>{const x=M.get(j.date);return x&&x.heures!=null&&Math.abs(x.heures-j.heures)<.05}).length;
   if(N.length&&pareil<.9*N.length)throw new Error(`Seulement ${pareil} nuits sur ${N.length} correspondent à tes données actuelles. Par prudence, rien n’a été changé : envoie ce zip à Claude pour vérification.`);
+  const V=new Map(memoire.tables.courses.map(c=>[c.id,c]));T.courses=T.courses.map(c=>({...V.get(c.id),...c}));
   const r=await importe(JSON.stringify({format:FORMAT,version:1,tables:T}));await regle('finZip',fin);return r}
 document.querySelectorAll('input[data-import]').forEach(i=>i.addEventListener('change',async()=>{const f=i.files[0];if(!f)return;dit('Lecture du fichier…');const avant=!!memoire.tables.mois;let ecran=null;
   try{const t=new Uint8Array(await f.slice(0,2).arrayBuffer());if(t[0]===80&&t[1]===75){try{ecran=await navigator.wakeLock?.request('screen')}catch{}await apres(await importeGarmin(f),avant)}

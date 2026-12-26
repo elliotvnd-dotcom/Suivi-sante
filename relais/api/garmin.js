@@ -7,6 +7,7 @@ const PERMIS = [
   `/usersummary-service/usersummary/daily\\?calendarDate=${JOUR}`,
   `/activitylist-service/activities/search/activities\\?startDate=${JOUR}&endDate=${JOUR}&start=\\d{1,5}&limit=\\d{1,2}`,
   '/download-service/files/activity/\\d{1,20}',
+  '/biometric-service/heartRateZones/v2',
 ].map(m => new RegExp(`^${m}$`));
 const entetes = { 'Access-Control-Allow-Origin': APP, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Expose-Headers': 'retry-after', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store', Vary: 'Origin' };
 const refus = (statut, erreur) => Response.json({ erreur }, { status: statut, headers: entetes });

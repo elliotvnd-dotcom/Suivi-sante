@@ -76,7 +76,11 @@ async function calcule(fichier){
 /* --- Nouveautés reçues par la connexion : elles complètent les données du zip sans jamais remplacer une journée déjà complète.
    Sur les jours communs, chaque mesure est comparée au zip ; celle qui diffère trop est écartée. Le stress minute par minute n'existe que dans le zip. --- */
 const TOL={heures:.05,coucher:.05,score:1,stress_nuit:1.5,fc_nuit:2,batterie:2,stress_jour:2,fc_repos:1,pas:150,minutes:5},msU=v=>typeof v==='number'?v/1000:utc(v),nul=v=>v==null||v<0?null:v;
-async function auto({avant,sommeils,resumes,activites,fits,debut,finZip,auj,ecartes}){
+/* Mesures détaillées d'une course. La cadence maximale est laissée de côté : elle est souvent faussée par un pic isolé. */
+const PLUS=['fcmax','z','cadence','foulee','descente','calories','sueur','te','tean','charge','energie','arret','marche','pointe','sol','osc'];
+const plusDe=a=>{const n=v=>typeof v==='number'&&Number.isFinite(v)?v:null,z=[1,2,3,4,5].map(i=>n(a['hrTimeInZone_'+i])||0),ec=n(a.elapsedDuration),W=(a.splitSummaries||[]).find(s=>s.splitType==='RWD_WALK');
+  return {fcmax:n(a.maxHR),z:z.some(x=>x)?z.map(x=>ron(x,0)):null,cadence:n(a.averageRunningCadenceInStepsPerMinute),foulee:n(a.avgStrideLength)==null?null:a.avgStrideLength/100,descente:n(a.elevationLoss),calories:n(a.calories),sueur:n(a.waterEstimated),te:n(a.aerobicTrainingEffect),tean:n(a.anaerobicTrainingEffect),charge:n(a.activityTrainingLoad),energie:n(a.differenceBodyBattery),arret:ec==null?null:Math.max(0,ec-a.duration),marche:W?n(W.duration):null,pointe:a.maxSpeed>0?1000/60/a.maxSpeed:null,sol:n(a.avgGroundContactTime),osc:n(a.avgVerticalOscillation)}};
+async function auto({anciennes,avant,sommeils,resumes,activites,fits,debut,finZip,auj,ecartes}){
   const S=new Map();for(const s of sommeils){if(!s?.sleepStartTimestampGMT)continue;const heures=((s.deepSleepSeconds||0)+(s.lightSleepSeconds||0)+(s.remSleepSeconds||0))/3600,av=S.get(s.calendarDate);if(!heures||av&&av.heures>heures)continue;const [h,m]=paris.format(new Date(msU(s.sleepStartTimestampGMT)*1000)).split(':').map(Number);
     S.set(s.calendarDate,{heures,coucher:(h+m/60-12+24)%24+12,score:s.sleepScores?.overall?.value??null,stress_nuit:nul(s.avgSleepStress),fc_nuit:nul(s.avgHeartRate)})}
   const CH=['date','batterie','score','heures','coucher','stress_nuit','stress_soir','fc_nuit','stress_jour','fc_repos','pas','minutes','course'],N=new Map(),dates=new Set([...S.keys(),...Object.keys(resumes)].filter(d=>d>=debut&&d<=auj));
@@ -93,8 +97,9 @@ async function auto({avant,sommeils,resumes,activites,fits,debut,finZip,auj,ecar
   const respirations=[...avant.respirations],rv=new Set(respirations.map(r=>r.id));for(const a of activites){const id=cle(a);if(/breath|meditat/.test(type(a))&&id&&!rv.has(id)){rv.add(id);respirations.push({id,date:iso(Date.parse(id.replace(' ','T')+'Z')-144e5,10),minutes:ron(a.duration/60,1),fc:a.averageHR??null,avant:null,pendant:null,apres:null})}}
   const choisit=(r,L)=>Object.fromEntries(L.map(k=>[k,typeof r[k]==='number'?ron(r[k],2):r[k]??null])),couru=new Set(C.map(c=>c.date));
   for(const [d,n] of N){if(d<finZip)continue;const a=A.get(d)||{},r={...n};for(const k of CH)if(k!=='date'&&(ecartes.includes(k)||r[k]==null))r[k]=a[k]??null;r.course=couru.has(d)?1:0;A.set(d,choisit(r,CH))}
+  const det=new Map([...(anciennes||[]),...activites].filter(a=>type(a).includes('running')).map(a=>[cle(a),a]));C.forEach((c,i)=>{const a=det.get(c.id);if(a)C[i]={...c,...plusDe(a)}});
   C.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);K.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:a.km-b.km);respirations.sort((a,b)=>a.id<b.id?-1:1);
   const jours=[...A.values()].sort((a,b)=>a.date<b.date?-1:1),m=finZip.slice(0,7),neufs=moisDe(m,auj,jours.map(j=>({...j,porte:j.pas!=null})),C.map(c=>({...c,vo2:V.get(c.id)??null}))),am=new Map(avant.mois.map(x=>[x.mois,x]));
   for(const x of neufs)if(x.vo2==null)x.vo2=am.get(x.mois)?.vo2??null;
-  return {tables:{mois:[...avant.mois.filter(x=>x.mois<m),...neufs],jours,courses:C.map(c=>choisit(c,['id','date','km','minutes','allure','fc','dplus','sous150'])),kilometres:K,respirations},ecartes:rend,controle}}
+  return {tables:{mois:[...avant.mois.filter(x=>x.mois<m),...neufs],jours,courses:C.map(c=>choisit(c,['id','date','km','minutes','allure','fc','dplus','sous150',...(anciennes||'fcmax' in c?PLUS:[])])),kilometres:K,respirations},ecartes:rend,controle}}
 self.onmessage=async e=>{try{self.postMessage({fini:e.data.auto?await auto(e.data.auto):await calcule(e.data)})}catch(x){self.postMessage({erreur:x?.message||'La lecture a échoué.'})}};
