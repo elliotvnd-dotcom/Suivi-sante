@@ -11,6 +11,8 @@ let mesT=[],mesV=new Map();function mesurees(){const P=dash.data('plan').data,C=
 /* Pour les verdicts : les séances reconnues d'abord, puis les autres courses de la semaine */
 function relie(P,C){const MM=mesurees(),pris=new Set(MM.values()),r=apparie(P.filter(p=>!MM.has(p.id)&&p.type!=='Repos'),C.filter(c=>!pris.has(c))),M=new Map([...P.filter(p=>MM.has(p.id)).map(p=>[p.id,MM.get(p.id)]),...r.M]),V=new Set([...M.values(),...pris]),U=new Set(C.map((c,i)=>V.has(c)?i:-1));return {M,U}}
 function seanceDe(c){if(!ok('plan'))return null;for(const [id,x] of mesurees())if(x===c)return dash.data('plan').data.find(p=>p.id===id);const P=dash.data('plan').data.filter(p=>p.type!=='Repos'&&c.date>=p.debut&&c.date<plus(p.debut,7));if(!P.length)return null;const C=toutesC().filter(x=>x.date>=P[0].debut&&x.date<plus(P[0].debut,7)),{M}=relie(P,C);return P.find(p=>M.get(p.id)===c)||null}
+/* La course qui terminait le programme précédent reste reconnue quand le suivant a pris le relais */
+const courseAv=c=>{const A=chaine().find(m=>m.date<principale().debut&&Math.abs(JD(m.date)-JD(c.date))<=864e5&&c.km>=m.km/2);return A?{sem:0,debut:lundiD(A.date),phase:'Course',id:cleM(A)+'-courue',date:A.date,quand:'Dimanche',type:'Course',etape:A.nom,km:A.km,dplus:A.dplus||0,titre:`${A.nom} : ${kmP(A.km)} km`,bpm:'',detail:''}:null};
 /* Ta référence : sur un an, droite entre ta vitesse et ton cœur moyen, sorties peu vallonnées de 3 km et plus. Utilisée seulement si elle est nette. */
 function modele(avant,debut){const X=toutesC().filter(x=>x.id<avant&&x.date>=debut&&x.fc!=null&&x.km>=3&&bosse(x)<=15);if(X.length<10)return null;
   const V=X.map(x=>60/x.allure),Y=X.map(x=>x.fc),mv=moyC(V,x=>x),my=moyC(Y,x=>x);let vv=0,vy=0;V.forEach((v,i)=>{vv+=(v-mv)**2;vy+=(v-mv)*(Y[i]-my)});const b=vy/vv,a=my-b*mv;let r=0,t=0;V.forEach((v,i)=>{r+=(Y[i]-a-b*v)**2;t+=(Y[i]-my)**2});
@@ -20,7 +22,7 @@ const arr5=x=>Math.round(x*12)/12,signe=(n,u)=>(n>0?'+':'−')+nb(Math.abs(n))+u
 function allure150(c){const L=toutesC().filter(x=>x.id<=c.id&&x.date>=plus(c.date,-60)&&x.fc!=null&&x.km>=3&&bosse(x)<=15).slice(-3),M=modele(c.id,plus(c.date,-365));if(!M||!L.length)return null;
   const e=moyC(L,x=>x.fc-M.fc(x.allure)),p=M.al(148-e);if(!(p>0)||60/p>M.max)return null;return 60/p<M.min?{lent:arr5(60/M.min)}:{p:arr5(p)}}
 function commente(c){
-  const p=seanceDe(c),hors=!p&&ok('plan')&&c.date>=dash.data('plan').data[0].debut,jourJ=p?.type==='Course',rapide=p?.type==='Allure soutenue'||p?.type==='Côtes'||!!p?.bloc,facile=!rapide&&!jourJ,S=[],conseils=[];
+  const p=seanceDe(c)||courseAv(c),hors=!p&&ok('plan')&&c.date>=dash.data('plan').data[0].debut,jourJ=p?.type==='Course',rapide=p?.type==='Allure soutenue'||p?.type==='Côtes'||!!p?.bloc,facile=!rapide&&!jourJ,S=[],conseils=[];
   const T=toutesC(),K=(ok('kilometres')?dash.data('kilometres').data:[]).filter(k=>k.id===c.id&&k.metres>=900).sort((a,b)=>a.km-b.km),plat=bosse(c)<=15,JT=ok('jours')?dash.data('jours').data:[],j=JT.find(x=>x.date===c.date);
   const court=p&&!jourJ&&c.km<p.km*.8,long=p&&!jourJ&&c.km>p.km*1.2&&c.km-p.km>=1.5,sec=nom=>{const s={nom,L:[],T:null};S.push(s);return s};
   /* 1. Intensité */
