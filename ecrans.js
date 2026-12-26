@@ -139,7 +139,7 @@ dash.draw('tuiles',el=>{const g=dash.data('mouvements'),R=g.status==='ok'?g.data
 dash.draw('msuiv',el=>{el.textContent=ok('mois')?MO[+cur().mois.slice(5)%12]:'—'});
 dash.draw('suivi',el=>{const n=ok('mois')&&noteDe(),R=n&&n.suivi?n.suivi.split(' | ').map(t=>t.split(' :: ')):[];
   const L=d3.select(el).selectAll('li').data(R.length?R:[['','','Pas d’action à suivre pour ce mois.']]).join('li');L.selectAll('*').remove();L.text('');L.filter(r=>r[0]).append('span').text(r=>r[0]+' : ');L.filter(r=>r[0]).append('em').attr('class',r=>r[1]==='Tenu'?'ok':r[1]==='Non tenu'?'ko':'').text(r=>r[1]);L.append('span').text(r=>(r[0]?', ':'')+r[2]+(r[0]?'.':''))});
-dash.calc('avance',{inputs:['plan','courses','mois','controle'],title:'Avancement NTMF du mois',description:'Séances du programme prévues dans le mois affiché, jusqu’à la dernière date exportée. Verdict selon les kilomètres : 85 % et plus, dans les temps ; plus de 110 %, en avance.',fn:(plan,courses,mois,controle)=>{
+dash.calc('avance',{inputs:['plan','courses','mois','controle'],title:'Avancement NTMF du mois',description:'Séances du programme prévues dans le mois affiché, jusqu’à la dernière date exportée. Verdict selon les kilomètres : 85 % et plus, dans les temps ; plus de 110 %, en avance.',fn:(plan,courses,mois,controle)=>{plan=plan.filter(p=>!p.facultatif);
   const L=mois.filter(m=>m.nuits||m.jours_portes||m.sorties);if(!L.length)return [];const c=L.find(m=>m.mois===dash.params().mois)||L[L.length-1],n=(v,k)=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:k});
   const P=plan.filter(p=>p.date.startsWith(c.mois)&&p.date<=c.jusquau);if(!P.length)return [];
   const C=courses.filter(r=>r.date.startsWith(c.mois)&&r.date>=plan[0].debut),pr=P.reduce((a,p)=>a+p.km,0),co=C.reduce((a,r)=>a+r.km,0),q=co/pr,I=new Set(P.filter(p=>p.type==='Footing facile'||p.type==='Sortie longue').map(p=>p.id)),F=controle.filter(r=>I.has(r.id)&&r.fc!=='—');
@@ -147,7 +147,7 @@ dash.calc('avance',{inputs:['plan','courses','mois','controle'],title:'Avancemen
 dash.draw('ntmf',el=>{const g=dash.data('avance');el.textContent=g.status!=='ok'?'—':g.data.length?g.data[0].valeur+' ce mois-ci.':ok('mois')&&cur().mois<='2026-12'?'Le programme commence le 28 décembre 2026. Ce point se remplira avec le premier export suivant.':'Aucune séance du programme sur ce mois.'});
 dash.draw('tntmf',el=>{const g=dash.data('avance');lignes(el,g.status==='ok'?g.data.slice(1):[],['repere','valeur'],'repere')});
 dash.onData(()=>{const g=dash.data('avance');document.querySelectorAll('#tab-ntmf').forEach(e=>{e.hidden=!(g.status==='ok'&&g.data.length)})});
-dash.calc('semaines',{inputs:['plan','courses','mois'],title:'Kilomètres prévus et courus',description:'Additionne les séances prévues et les courses enregistrées, semaine par semaine.',fn:(plan,courses,mois)=>{
+dash.calc('semaines',{inputs:['plan','courses','mois'],title:'Kilomètres prévus et courus',description:'Additionne les séances prévues et les courses enregistrées, semaine par semaine.',fn:(plan,courses,mois)=>{plan=plan.filter(p=>!p.facultatif);
   const fin=mois.length?mois[mois.length-1].jusquau:'',S=[...new Set(plan.map(p=>p.sem))];
   return S.map(n=>{const P=plan.filter(p=>p.sem===n),d=P[0].debut,e=new Date(d+'T00:00:00Z');e.setUTCDate(e.getUTCDate()+6);const f=e.toISOString().slice(0,10);
     return {semaine:n,debut:d,fin:f,phase:P[0].phase,prevu:P.reduce((a,p)=>a+p.km,0),couru:fin<d?null:Math.round(courses.filter(c=>c.date>=d&&c.date<=f).reduce((a,c)=>a+c.km,0)*10)/10}})}});
@@ -165,27 +165,26 @@ const cochees=()=>dash.data('coches').data.filter(r=>r.fait===true||r.fait==='tr
 const faites=()=>{const S=new Set(cochees()),R=new Map(dash.data('coches').data.filter(r=>r.refus).map(r=>[r.id,r.refus]));for(const [id,c] of mesurees())if(R.get(id)!==c.id)S.add(id);return S};
 function lignesSea(D,f,F){
   const L=D.selectAll('label').data(f,p=>p.id).join(e=>{const l=e.append('label').attr('class','sea');l.append('input').attr('type','checkbox').on('change',(ev,p)=>coche(p.id,ev.target.checked));const t=l.append('span');t.append('b');t.append('small');l.append('span').attr('class','k');return l});
-  L.select('input').property('checked',p=>F.has(p.id));L.select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));const MM=mesurees();L.select('small').text(p=>{const c=MM.get(p.id);return c&&F.has(p.id)?`Mesuré par ta montre : ${nb(c.km,1)} km le ${jr(c.date)}, ${al(c.allure)} /km${c.fc==null?'':', '+nb(c.fc)+' bpm'}`:`${p.quand}, ${jr(p.date)} : ${p.detail}`});L.select('.k').text(p=>!p.km?'':`${nb(p.km)} km${p.dplus?' · '+nb(p.dplus)+' m D+':''}`);
+  L.select('input').property('checked',p=>F.has(p.id));L.select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));const MM=mesurees();L.select('small').text(p=>{const c=MM.get(p.id);return c&&F.has(p.id)?`Mesuré par ta montre : ${nb(c.km,1)} km le ${jr(c.date)}, ${al(c.allure)} /km${c.fc==null?'':', '+nb(c.fc)+' bpm'}`:`${p.quand}, ${jr(p.date)} : ${p.detail}`});L.select('.k').text(p=>!p.km?'':`${kmP(p.km)} km${p.dplus?' · '+nb(p.dplus)+' m D+':''}`);
 }
 dash.draw('seances',el=>{
   if(!ok('plan')){el.replaceChildren('—');return}
   if(!el.querySelector('details'))el.replaceChildren();
   const P=dash.data('plan').data,F=faites(),J=auj(),W=d3.groups(P,p=>p.sem).map(([n,s])=>({n,s,fin:plus(s[0].debut,6)})),act=(W.find(x=>x.fin>=J)||W[W.length-1]).n;
   const D=d3.select(el).selectAll('details').data(el.dataset.k==='act'?W.filter(x=>x.n===act):W,d=>d.n).join(e=>{const d=e.append('details').attr('class','sem').property('open',x=>el.dataset.k==='act'&&x.n===act);const s=d.append('summary').append('span');s.append('b');s.append('small');return d});
-  D.select('summary b').text(d=>`Semaine ${d.n} · ${nb(d3.sum(d.s,p=>p.km))} km`);D.select('summary small').text(d=>`${jr(d.s[0].debut)} – ${jr(d.fin)} · ${d.s[0].phase} · ${d.s.filter(p=>F.has(p.id)).length}/3 faites`);
+  D.select('summary b').text(d=>`Semaine ${d.n} · ${nb(d3.sum(d.s.filter(p=>!p.facultatif),p=>p.km))} km`);D.select('summary small').text(d=>`${jr(d.s[0].debut)} – ${jr(d.fin)} · ${d.s[0].phase} · ${d.s.filter(p=>F.has(p.id)).length}/${d.s.filter(p=>p.type!=='Repos'&&!p.facultatif).length} faites`);
   lignesSea(D,d=>d.s,F);
 });
 
-dash.draw('objectif',el=>{const o=memoire.tables.objectif?.[0];el.replaceChildren(...(o?[['h2',o.titre],...String(o.texte||'').split('\n').map(t=>['p',t])]:[]).map(([b,t])=>{const e=document.createElement(b);e.textContent=t;return e}))});
 /* Cette semaine */
 const semC=()=>{const P=dash.data('plan').data,J=auj();return (P.find(p=>p.quand==='Dimanche'&&p.date>=J)||P[P.length-1]).sem};
 const proch=()=>{const P=dash.data('plan').data,J=auj(),F=faites();return P.find(p=>p.date>=J&&!F.has(p.id))};
 const JS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],ec=d=>Math.round((JD(d)-JD(auj()))/864e5);
 dash.draw('pquand',el=>{if(!ok('plan')){el.textContent='—';return}const p=proch();if(!p){el.textContent='Programme terminé';return}const n=ec(p.date);el.textContent=(n===0?'aujourd’hui':n===1?'demain':JS[JD(p.date).getUTCDay()]+' '+jr(p.date)).replace(/^./,c=>c.toUpperCase())});
 dash.draw('ptype',el=>{const p=ok('plan')&&proch();el.textContent=p?`${p.titre}, ${p.bpm}${p.dplus?', '+nb(p.dplus)+' m de montée':''}`:'—'});
-const allure=p=>p.titre.replace(/^NTMF : 42 km /,'').replace(/^\d+ km (à|dont) /,'').replace(/ à 165-175 bpm$/,'').replace(/^./,c=>c.toUpperCase());
+const allure=p=>p.titre.replace(/^NTMF : 42 km ?/,'').replace(/^[\d,]+ km (à |dont )?/,'').replace(/^./,c=>c.toUpperCase());
 dash.draw('pdetail',el=>{const p=ok('plan')&&proch();el.textContent=p?allure(p)+(p.bpm?' · '+p.bpm:'')+`${p.dplus?' · '+nb(p.dplus)+' m D+':''}`:'Bravo pour ta préparation.'});
-dash.draw('pkm',el=>{const p=ok('plan')&&proch();el.textContent=p&&p.km?nb(p.km)+' km':''});
+dash.draw('pkm',el=>{const p=ok('plan')&&proch();el.textContent=p&&p.km?kmP(p.km)+' km':''});
 /* Journal */
 const q=x=>document.querySelector(x),montre=(...v)=>{for(const k of ['j-fait','j-efface','j-rate','o-fait','o-invalide','o-rate'])document.querySelectorAll('#'+k).forEach(e=>{e.hidden=!v.includes(k)})};
 const perso=async(c,id)=>fiche(c,id);
@@ -237,8 +236,8 @@ dash.draw('coucher',el=>cadre(el,['coucher'],240,'Score de sommeil moyen selon l
 dash.calc('controle',{inputs:['plan','courses','mois'],title:'Contrôle des séances',description:'Associe chaque course à la séance la plus proche de la même semaine (date et distance), puis vérifie la distance (80 % au moins) et le cœur moyen des sorties faciles (150 bpm au plus).',fn:(plan,courses,mois)=>{
   const fin=mois.length?mois[mois.length-1].jusquau:'',J=d=>Date.parse(d+'T00:00:00Z')/864e5,n=(v,k)=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:k}),O=[];
   for(const w of [...new Set(plan.map(p=>p.sem))]){const P=plan.filter(p=>p.sem===w),C=courses.filter(c=>J(c.date)>=J(P[0].debut)&&J(c.date)<J(P[0].debut)+7),{M,U}=relie(P,C);
-    for(const p of P){const c=M.get(p.id);if(!c&&p.date>fin)continue;const f=p.type==='Footing facile'||p.type==='Sortie longue';
-      O.push({id:p.id,seance:`S${w} · ${p.type}`,prevu:n(p.km,0)+' km · '+p.bpm,couru:c?n(c.km,1)+' km à '+Math.floor(Math.round(c.allure*60)/60)+':'+String(Math.round(c.allure*60)%60).padStart(2,'0')+' /km':'—',fc:c&&c.fc!=null?n(c.fc,0)+' bpm'+(c.sous150!=null?' · '+n(c.sous150,0)+' % sous 150':''):'—',montee:c?n(c.dplus,0)+' m'+(p.dplus?' / '+n(p.dplus,0):''):'—',verdict:!c?'Non courue':c.km<p.km*.8?'Trop courte':f&&c.fc>150?'Trop intense':'Conforme'})}
+    for(const p of P){const c=M.get(p.id);if(!c&&(p.date>fin||p.facultatif||p.type==='Repos'))continue;const f=(p.type==='Footing facile'||p.type==='Sortie longue')&&!p.bloc;
+      O.push({id:p.id,seance:`S${w} · ${p.type}`,prevu:n(p.km,1)+' km · '+p.bpm,couru:c?n(c.km,1)+' km à '+Math.floor(Math.round(c.allure*60)/60)+':'+String(Math.round(c.allure*60)%60).padStart(2,'0')+' /km':'—',fc:c&&c.fc!=null?n(c.fc,0)+' bpm'+(c.sous150!=null?' · '+n(c.sous150,0)+' % sous 150':''):'—',montee:c?n(c.dplus,0)+' m'+(p.dplus?' / '+n(p.dplus,0):''):'—',verdict:!c?'Non courue':c.km<p.km*.8?'Trop courte':f&&c.fc>150?'Trop intense':'Conforme'})}
     C.forEach((c,i)=>{if(!U.has(i))O.push({id:c.date+'-'+i,seance:`S${w} · Hors programme`,prevu:'—',couru:n(c.km,1)+' km',fc:c.fc!=null?n(c.fc,0)+' bpm':'—',montee:n(c.dplus,0)+' m',verdict:'En plus'})})}
   return O.reverse()}});
 dash.draw('controle',el=>{const g=dash.data('controle'),R=g.status==='ok'?g.data:[];lignes(el,R,['seance','prevu','couru','fc','montee','verdict'],'id');d3.select(el).selectAll('tr').data(R,r=>r.id).select('td:last-child').attr('class',r=>r.verdict==='Conforme'?'ok':r.verdict==='En plus'?'na':'ko')});

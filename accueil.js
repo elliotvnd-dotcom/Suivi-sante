@@ -13,7 +13,7 @@ iq('#a-jour').addEventListener('click',()=>versJ(coffreFerme?'#i-verrou':'#i-car
 /* Semaine du programme */
 const semA=()=>{if(!ok('plan'))return null;const J=auj(),P=dash.data('plan').data,S=P.filter(p=>J>=p.debut&&J<plus(p.debut,7));return S.length?S:P[0].debut>J?{avant:P[0].debut}:null};
 dash.draw('asem',el=>{const S=semA();el.replaceChildren();if(!S)return;if(S.avant){el.append(entete('Programme NTMF','Départ '+jourC(S.avant).toLowerCase()));return}
-  const F=faites(),R=S.filter(p=>p.type!=='Repos'),d=S[0].debut,km=toutesC().filter(c=>c.date>=d&&c.date<plus(d,7)).reduce((a,c)=>a+c.km,0),N=ok('jours')?dash.data('jours').data.filter(j=>j.date>=d&&j.date<plus(d,7)&&j.heures!=null):[],n=R.filter(p=>reelle(p,F,toutesC())).length;
+  const F=faites(),R=S.filter(p=>p.type!=='Repos'&&!p.facultatif),d=S[0].debut,km=toutesC().filter(c=>c.date>=d&&c.date<plus(d,7)).reduce((a,c)=>a+c.km,0),N=ok('jours')?dash.data('jours').data.filter(j=>j.date>=d&&j.date<plus(d,7)&&j.heures!=null):[],n=R.filter(p=>reelle(p,F,toutesC())).length;
   const g=elt('span','jauge'),i=elt('i','');i.style.width=Math.min(100,100*n/Math.max(1,R.length))+'%';g.append(i);el.append(entete('Cette semaine',`Semaine ${S[0].sem} du programme`),g,aligne('q3',[['Séances',`${n} / ${R.length}`],['Km courus',`${nb(km)} / ${nb(R.reduce((a,p)=>a+p.km,0))}`],['Sommeil moyen',N.length?hm(moyC(N,j=>j.heures)):'—']]))});
 iq('#a-sem').addEventListener('click',()=>ouvre('programme',true));
 iq('#p-fait').addEventListener('click',()=>{const p=proch();if(p)coche(p.id,true)});
