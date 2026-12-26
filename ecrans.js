@@ -166,13 +166,14 @@ const cochees=()=>dash.data('coches').data.filter(r=>r.fait===true||r.fait==='tr
 const faites=()=>{const S=new Set(cochees()),R=new Map(dash.data('coches').data.filter(r=>r.refus).map(r=>[r.id,r.refus]));for(const [id,c] of mesurees())if(R.get(id)!==c.id)S.add(id);return S};
 function lignesSea(D,f,F){
   const L=D.selectAll('label').data(f,p=>p.id).join(e=>{const l=e.append('label').attr('class','sea');l.append('input').attr('type','checkbox').on('change',(ev,p)=>coche(p.id,ev.target.checked));const t=l.append('span');t.append('b');t.append('small');l.append('span').attr('class','k');return l});
-  L.select('input').property('checked',p=>F.has(p.id));L.select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));const MM=mesurees();L.select('small').text(p=>{const c=MM.get(p.id);return c&&F.has(p.id)?`Mesuré par ta montre : ${nb(c.km,1)} km le ${jr(c.date)}, ${al(c.allure)} /km${c.fc==null?'':', '+nb(c.fc)+' bpm'}`:`${p.quand}, ${jr(p.date)} : ${p.detail}`});L.select('.k').text(p=>!p.km?'':`${kmP(p.km)} km${p.dplus?' · '+nb(p.dplus)+' m D+':''}`);
+  L.select('input').property('checked',p=>F.has(p.id));L.classed('jour-c',p=>p.type==='Course').select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));L.select('small').attr('data-pour',p=>p.pour&&p.type!=='Course'?'Pour : '+p.pour:null);const MM=mesurees();L.select('small').text(p=>{const c=MM.get(p.id);return c&&F.has(p.id)?`Mesuré par ta montre : ${nb(c.km,1)} km le ${jr(c.date)}, ${al(c.allure)} /km${c.fc==null?'':', '+nb(c.fc)+' bpm'}`:`${p.quand}, ${jr(p.date)} : ${p.detail}`});L.select('.k').text(p=>!p.km?'':`${kmP(p.km)} km${p.dplus?' · '+nb(p.dplus)+' m D+':''}`);
 }
 dash.draw('seances',el=>{
   if(!ok('plan')){el.replaceChildren('—');return}
   if(!el.querySelector('details'))el.replaceChildren();
   const P=dash.data('plan').data,F=faites(),J=auj(),W=d3.groups(P,p=>p.sem).map(([n,s])=>({n,s,fin:plus(s[0].debut,6)})),act=(W.find(x=>x.fin>=J)||W[W.length-1]).n;
-  const D=d3.select(el).selectAll('details').data(el.dataset.k==='act'?W.filter(x=>x.n===act):W,d=>d.n).join(e=>{const d=e.append('details').attr('class','sem').property('open',x=>el.dataset.k==='act'&&x.n===act);const s=d.append('summary').append('span');s.append('b');s.append('small');return d});
+  const ce=el.dataset.k?.startsWith('e:')?etapes().find(e=>cleE(e)===el.dataset.k.slice(2)):null,fe=ce?lundiD(ce.date):'',WE=el.dataset.k?.startsWith('e:')?(ce&&etapesV().includes(ce)?W.filter(x=>x.s[0].debut<=fe&&x.s[0].debut>=plus(fe,-7*PREPA(ce.km))):[]):W;
+  const D=d3.select(el).selectAll('details').data(el.dataset.k==='act'?W.filter(x=>x.n===act):WE,d=>d.n).join(e=>{const d=e.append('details').attr('class','sem').property('open',x=>el.dataset.k==='act'&&x.n===act);const s=d.append('summary').append('span');s.append('b');s.append('small');return d});
   D.select('summary b').text(d=>`Semaine ${d.n} · ${nb(d3.sum(d.s.filter(p=>!p.facultatif),p=>p.km))} km`);D.select('summary small').text(d=>`${jr(d.s[0].debut)} – ${jr(d.fin)} · ${d.s[0].phase} · ${d.s.filter(p=>F.has(p.id)).length}/${d.s.filter(p=>p.type!=='Repos'&&!p.facultatif).length} faites`);
   lignesSea(D,d=>d.s,F);
 });
