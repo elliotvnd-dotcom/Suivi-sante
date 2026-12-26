@@ -1,0 +1,6 @@
+/* Bandeau et réglages propres à la version bêta. */
+{const b=document.createElement('div');b.className='bandeau-beta';b.innerHTML='<b>Version bêta</b> <span></span>';b.querySelector('span').textContent=document.documentElement.dataset.beta||'';document.body.prepend(b);
+const m=document.querySelector('#g-etat')?.closest('.bloc');if(m){/* masqué et non supprimé : l'application s'en sert au démarrage */const x=elt('div','bloc');x.append(elt('h2','','Connexion à Garmin'),elt('p','mu','Elle n’est pas active dans la bêta. Pour voir tes données, importe une sauvegarde de ton téléphone.'));m.before(x);m.classList.add('cache-beta')}
+const bouton=()=>{const x=elt('button','fichier','Ouvrir avec des données d’exemple');x.type='button';x.addEventListener('click',async()=>{x.disabled=true;try{await importe(JSON.stringify(demoDonnees()));location.hash='semaine';location.reload()}catch(e){x.disabled=false;x.textContent='Échec : '+e.message}});return x};
+document.querySelector('#accueil .fichier').before(bouton());
+const p=document.querySelector('#accueil .haut+h1+p');if(p)p.textContent='Tu es sur la bêta. Ouvre-la avec des données inventées, ou importe une sauvegarde de ton téléphone. Rien n’est envoyé, et ton application sur téléphone n’est pas touchée.'}
