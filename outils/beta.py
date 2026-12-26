@@ -11,7 +11,7 @@ sha=subprocess.run(['git','-C',racine,'rev-parse','--short',ref],capture_output=
 def change(h,a,b):
     assert h.count(a)==1,(h.count(a),a);return h.replace(a,b)
 p=sortie/'index.html';h=p.read_text()
-h=change(h,'<html lang="fr"',f'<html lang="fr" data-beta="{datetime.date.today():%d/%m/%Y} · {sha}"')
+h=change(h,'<html lang="fr"',f'<html lang="fr" data-defaut="essentiel" data-beta="{datetime.date.today():%d/%m/%Y} · {sha}"')
 h=change(h,"base-uri 'none'","base-uri 'self'");h=re.sub(r"connect-src [^;]+;","connect-src 'self';",h)
 h=change(h,'<link rel="manifest"','<base href="/beta/"><link rel="manifest"');h=change(h,'<title>','<title>BÊTA · ')
 h=change(h,'</head>','<script defer src="demo.js"></script><script defer src="beta.js"></script></head>');p.write_text(h)
