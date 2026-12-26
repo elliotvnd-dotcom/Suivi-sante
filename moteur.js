@@ -1,5 +1,5 @@
 /* Moteur local : tout est lu et écrit dans la base IndexedDB de ce téléphone. Aucun envoi sur internet. */
-const FORMAT='suivi-sante',GARMIN=['mois','jours','courses','courbes','kilometres','respirations','notes','plan','cibles','objectif'],PERSO={seances:'coches',cibles:'mescibles',journal:'journal',habitudes:'habitudes',intime:'intime',ajustements:'ajustements',course:'monbut',ventre:'ventres'};
+const FORMAT='suivi-sante',GARMIN=['mois','jours','courses','courbes','kilometres','respirations','notes','plan','cibles','objectif'],PERSO={seances:'coches',cibles:'mescibles',journal:'journal',habitudes:'habitudes',intime:'intime',ajustements:'ajustements',course:'monbut',ventre:'ventres',effort:'efforts'};
 const base=(()=>{
   let p;const ouvrir=()=>p||(p=new Promise((ok,ko)=>{const r=indexedDB.open('suivi-sante',1);r.onupgradeneeded=()=>{r.result.createObjectStore('tables');r.result.createObjectStore('perso');r.result.createObjectStore('reglages')};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>{p=null;ko(r.error)}}));
   const tx=async(noms,mode,fn)=>{const d=await ouvrir();return new Promise((ok,ko)=>{const t=d.transaction(noms,mode);let res;t.oncomplete=()=>ok(res);t.onerror=t.onabort=()=>ko(t.error||new Error('base'));fn(t,v=>{res=v})})};
