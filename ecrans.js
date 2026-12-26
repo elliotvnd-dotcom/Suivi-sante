@@ -159,11 +159,13 @@ dash.draw('volume',el=>cadre(el,['semaines'],270,'Kilomètres prévus et courus 
   on(s.append('g').selectAll('rect').data(R.filter(r=>r.couru!=null)).join('rect').attr('x',r=>x(r.semaine)+B*.22).attr('width',B*.56).attr('y',r=>y(r.couru)).attr('height',r=>h-26-y(r.couru)).style('fill',dash.colors[0]),t);
   for(const r of R){s.append('text').attr('x',x(r.semaine)+B/2).attr('y',h-6).attr('text-anchor','middle').text(w<520?r.semaine:'S'+r.semaine);s.append('text').attr('x',x(r.semaine)+B/2).attr('y',y(r.prevu)-5).attr('text-anchor','middle').text(r.prevu)}
 }));
-async function coche(id,fait){let bon=true;try{await fiche('seances',id).set({fait})}catch{bon=false}document.querySelectorAll('.s [data-erreur]').forEach(p=>{p.hidden=bon});if(!bon){dash.draw('seances')}}
-const faites=()=>{const c=dash.data('coches');return new Set((c.status==='ok'?c.data:[]).filter(r=>r.fait===true||r.fait==='true').map(r=>r.id))};
+async function coche(id,fait){let bon=true;const m=mesurees().get(id);try{await fiche('seances',id).set(!fait&&m?{fait,refus:m.id}:{fait})}catch{bon=false}document.querySelectorAll('.s [data-erreur]').forEach(p=>{p.hidden=bon});if(!bon){dash.draw('seances')}}
+const cochees=()=>dash.data('coches').data.filter(r=>r.fait===true||r.fait==='true').map(r=>r.id);
+/* Séances faites : cochées à la main, ou reconnues grâce à une course. Décocher une séance reconnue écarte cette course-là. */
+const faites=()=>{const S=new Set(cochees()),R=new Map(dash.data('coches').data.filter(r=>r.refus).map(r=>[r.id,r.refus]));for(const [id,c] of mesurees())if(R.get(id)!==c.id)S.add(id);return S};
 function lignesSea(D,f,F){
   const L=D.selectAll('label').data(f,p=>p.id).join(e=>{const l=e.append('label').attr('class','sea');l.append('input').attr('type','checkbox').on('change',(ev,p)=>coche(p.id,ev.target.checked));const t=l.append('span');t.append('b');t.append('small');l.append('span').attr('class','k');return l});
-  L.select('input').property('checked',p=>F.has(p.id));L.select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));L.select('small').text(p=>`${p.quand}, ${jr(p.date)} : ${p.detail}`);L.select('.k').text(p=>!p.km?'':`${nb(p.km)} km${p.dplus?' · '+nb(p.dplus)+' m D+':''}`);
+  L.select('input').property('checked',p=>F.has(p.id));L.select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));const MM=mesurees();L.select('small').text(p=>{const c=MM.get(p.id);return c&&F.has(p.id)?`Mesuré par ta montre : ${nb(c.km,1)} km le ${jr(c.date)}, ${al(c.allure)} /km${c.fc==null?'':', '+nb(c.fc)+' bpm'}`:`${p.quand}, ${jr(p.date)} : ${p.detail}`});L.select('.k').text(p=>!p.km?'':`${nb(p.km)} km${p.dplus?' · '+nb(p.dplus)+' m D+':''}`);
 }
 dash.draw('seances',el=>{
   if(!ok('plan')){el.replaceChildren('—');return}
@@ -234,7 +236,7 @@ dash.draw('coucher',el=>cadre(el,['coucher'],240,'Score de sommeil moyen selon l
 /* Prévu et couru */
 dash.calc('controle',{inputs:['plan','courses','mois'],title:'Contrôle des séances',description:'Associe chaque course à la séance la plus proche de la même semaine (date et distance), puis vérifie la distance (80 % au moins) et le cœur moyen des sorties faciles (150 bpm au plus).',fn:(plan,courses,mois)=>{
   const fin=mois.length?mois[mois.length-1].jusquau:'',J=d=>Date.parse(d+'T00:00:00Z')/864e5,n=(v,k)=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:k}),O=[];
-  for(const w of [...new Set(plan.map(p=>p.sem))]){const P=plan.filter(p=>p.sem===w),C=courses.filter(c=>J(c.date)>=J(P[0].debut)&&J(c.date)<J(P[0].debut)+7),{M,U}=apparie(P,C);
+  for(const w of [...new Set(plan.map(p=>p.sem))]){const P=plan.filter(p=>p.sem===w),C=courses.filter(c=>J(c.date)>=J(P[0].debut)&&J(c.date)<J(P[0].debut)+7),{M,U}=relie(P,C);
     for(const p of P){const c=M.get(p.id);if(!c&&p.date>fin)continue;const f=p.type==='Footing facile'||p.type==='Sortie longue';
       O.push({id:p.id,seance:`S${w} · ${p.type}`,prevu:n(p.km,0)+' km · '+p.bpm,couru:c?n(c.km,1)+' km à '+Math.floor(Math.round(c.allure*60)/60)+':'+String(Math.round(c.allure*60)%60).padStart(2,'0')+' /km':'—',fc:c&&c.fc!=null?n(c.fc,0)+' bpm'+(c.sous150!=null?' · '+n(c.sous150,0)+' % sous 150':''):'—',montee:c?n(c.dplus,0)+' m'+(p.dplus?' / '+n(p.dplus,0):''):'—',verdict:!c?'Non courue':c.km<p.km*.8?'Trop courte':f&&c.fc>150?'Trop intense':'Conforme'})}
     C.forEach((c,i)=>{if(!U.has(i))O.push({id:c.date+'-'+i,seance:`S${w} · Hors programme`,prevu:'—',couru:n(c.km,1)+' km',fc:c.fc!=null?n(c.fc,0)+' bpm':'—',montee:n(c.dplus,0)+' m',verdict:'En plus'})})}
