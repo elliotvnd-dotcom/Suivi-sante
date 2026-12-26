@@ -19,7 +19,7 @@ const dash=(()=>{
   const data=id=>{if(cache[id])return cache[id];const c=calcs[id];if(!c)return cache[id]=table(id);
     const E=c.inputs.map(data),x=E.find(e=>e.status!=='ok');if(x)return cache[id]={status:x.status,data:[]};
     try{return cache[id]={status:'ok',data:c.fn(...E.map(e=>e.data))}}catch(e){console.error(id,e);return cache[id]={status:'error',data:[]}}};
-  const visible=el=>!el.closest('[hidden],details.pli:not([open])');
+  const visible=el=>!el.closest('[hidden],.hors,details.pli:not([open])');
   const un=n=>document.querySelectorAll(`[data-draw="${n}"]`).forEach(el=>{if(visible(el)&&dessins[n])try{dessins[n](el)}catch(e){console.error(n,e)}});
   const tous=()=>{prevu=false;if(!memoire.tables.mois)return;for(const f of suivis)try{f()}catch(e){console.error(e)}Object.keys(dessins).forEach(un)};
   const change=()=>{cache={};if(!prevu){prevu=true;queueMicrotask(tous)}};

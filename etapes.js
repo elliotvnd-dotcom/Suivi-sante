@@ -60,9 +60,9 @@ const poseS=async L=>{if(L.length)await fiche('course','suite').set({L});else if
 const dejaS=()=>raceV&&suite().find(e=>e.id===raceV.id&&e.km===raceKm&&e.date===raceD);
 function candS(){const e=raceV&&candE();if(!e||enPrep()||e.date<=auj())return null;delete e.but;const deja=dejaS(),L=chaineV().filter(c=>c.id!==e.id),A=L.findLast(c=>c.date<e.date);if(!A)return null;const x=enchaine(A,e);if(x.non)return {non:x.non,A,deja};
   const N=L.find(c=>c.date>=e.date);if(N&&enchaine(x.c,N).non)return {non:`Un programme complet pour cette course ne laisserait pas assez de temps pour préparer ${leP(N)} (${jr(N.date)}).`,A,deja};return {...x,A,e,deja,N}}
-iq('#x-suite').addEventListener('click',async()=>{const x=candS();if(!x||x.non)return;try{await poseS([...suite().filter(e=>e.id!==x.e.id),x.e]);await poseE(etapes().filter(e=>e.id!==x.e.id));ouvreS=cleM(x.e);ouvre('programme',true);iq('#p-suite').scrollIntoView({block:'start'})}catch{iq('#x-err').hidden=false}});
+iq('#x-suite').addEventListener('click',async()=>{const x=candS();if(!x||x.non)return;try{await poseS([...suite().filter(e=>e.id!==x.e.id),x.e]);await poseE(etapes().filter(e=>e.id!==x.e.id));ouvreS=cleM(x.e);ouvre('programme',true);deplie('#p-suite').scrollIntoView({block:'start'})}catch{iq('#x-err').hidden=false}});
 dash.onData(majAjout);
-iq('#x-add').addEventListener('click',async()=>{const e=candE();if(!e)return;try{await poseE([...etapes().filter(x=>cleE(x)!==cleE(e)),e]);ouvreE=cleE(e);ouvre('programme',true);iq('#p-courses').scrollIntoView({block:'start'})}catch{iq('#x-err').hidden=false}});
+iq('#x-add').addEventListener('click',async()=>{const e=candE();if(!e)return;try{await poseE([...etapes().filter(x=>cleE(x)!==cleE(e)),e]);ouvreE=cleE(e);ouvre('programme',true);deplie('#p-courses').scrollIntoView({block:'start'})}catch{iq('#x-err').hidden=false}});
 iq('#x-retire').addEventListener('click',()=>(dejaS()?poseS(suite().filter(x=>x!==dejaS())):poseE(etapes().filter(x=>x!==dejaE()))).catch(()=>{iq('#x-err').hidden=false}));
 
 /* Coach : la frise et une carte par course */
@@ -86,7 +86,7 @@ iq('#p-ajoute').addEventListener('click',()=>{ouvre('courses',true);montreV('ven
 const prochE=()=>etapesV().find(e=>e.date>=auj());
 dash.onData(()=>{iq('#a-etape').hidden=!prochE()});
 dash.draw('aetape',el=>{const e=prochE();el.replaceChildren();if(!e)return;const j=ecartJ(e.date,auj()),a=elt('span','');a.append(elt('small','','Prochaine course d’entraînement'),elt('b','',nomE(e)),elt('span','mu',`${jourC(e.date)}${j?`, dans ${j} jours`:', aujourd’hui'}`));el.replaceChildren(a,elt('strong','','›'))});
-iq('#a-etape').addEventListener('click',()=>{const e=prochE();ouvreE=e?cleE(e):'';ouvre('programme',true);iq('#p-courses').scrollIntoView({block:'start'})});
+iq('#a-etape').addEventListener('click',()=>{const e=prochE();ouvreE=e?cleE(e):'';ouvre('programme',true);deplie('#p-courses').scrollIntoView({block:'start'})});
 
 /* Coach : les programmes qui suivent, chacun avec son objectif et ses semaines */
 let cleS='',ouvreS='';
