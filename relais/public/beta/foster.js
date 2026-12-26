@@ -24,7 +24,7 @@ function foster(P,debut){if(!P.length)return P;const {al,six}=baseF(debut),W=[],
   W.forEach((S,n)=>{const A=semF(S),ch=()=>A.reduce((a,p)=>a+prevuF(p,al),0),course=A.some(p=>p.type==='Course'),av=H.slice(-4),aff=n===N-1&&N>4&&W[N].some(p=>p.type==='Course'&&!p.etape);
     let max=av.length?Math.max(...av,six)*HAUSSE:six*1.3;if(aff&&pic)max=Math.min(max,pic*.6);
     if(!course){const tour=(L,min)=>{let k=0;while(ch()>max+5&&L.some(p=>p.km-.5>=min(p))&&k++<60){const p=L.filter(p=>p.km-.5>=min(p)).reduce((a,b)=>b.km>a.km?b:a);p.avantF??=p.km;p.km-=.5}},o=new Map(A.map(p=>[p,p.km]));
-      tour(A.filter(p=>p.type==='Footing facile'),p=>Math.max(4,Math.ceil(o.get(p))/2));tour(A.filter(p=>INT.includes(p.type)),p=>Math.max(6.5,o.get(p)*.75))}
+      tour(A.filter(p=>p.type==='Footing facile'),p=>Math.max(neuf()?4:5,Math.ceil(o.get(p))/2));tour(A.filter(p=>INT.includes(p.type)),p=>Math.max(6.5,o.get(p)*.75))}
     for(const p of A)if(p.avantF){p.titre=p.titre.replace(/^[\d,]+ km/,kmP(p.km)+' km')}
     const c=ch();for(const p of S)p.charge=prevuF(p,al);if(!course||n<N)H.push(c);if(!course)pic=Math.max(pic,c)});return Q}
 /* Charge réelle, jour par jour */

@@ -168,7 +168,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:16px/1.5 var
 :root:not([data-style=origine]){
 .s .engr{z-index:3!important}.t-zone:empty{display:none}.t-zone{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.t-zone button{font:inherit;color:inherit;cursor:pointer}.x3,.mois-t{display:none}
 .s{gap:14px}.s .tab{gap:14px}.s h1{font-size:26px}.s h2{font-size:17px;font-weight:650}.s .hd{gap:12px}
-.monts,.cime,#scores,.aj-jour{display:none!important}
+#app :is(.monts,.cime,#scores,.aj-jour){display:none!important}
 .haut:not(#accueil .haut){padding-bottom:18px;margin-bottom:2px}.haut:not(#accueil .haut) .hd{padding-right:48px;align-items:center;flex-wrap:nowrap}.haut .hd>div:first-child{flex:1;min-width:0}.haut .mu{font-size:14px}#titre{padding-right:0}.s .engr{top:calc(14px + env(safe-area-inset-top))}
 .jours{flex:none;background:var(--corail);color:var(--sur-corail);font-weight:700;font-size:15px;border-radius:999px;padding:8px 14px;white-space:nowrap}.jours:empty,#e-sous:empty{display:none}
 &:is([data-onglet=semaine],[data-onglet=programme],[data-onglet=courses]) #st-garmin{display:none}
@@ -204,7 +204,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:16px/1.5 var
 /* Style « Ma semaine » : sept jours en un regard, et une journée qui se lit de haut en bas */
 :root[data-style=semaine]{
 .jours{background:none;color:var(--corail);padding:0}.jours::before{content:"dans "}
-.monts{display:block!important;height:26px;margin:10px -18px -1px;width:calc(100% + 36px)}.monts .m3{display:none}.haut:not(#accueil .haut){padding-bottom:0}
+#app .haut .monts{display:block!important;height:26px;margin:10px -18px -1px;width:calc(100% + 36px)}#app .monts .m3{display:none}.haut:not(#accueil .haut){padding-bottom:0}
 .t-jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}.t-jours button{border:0;border-radius:13px;background:var(--m1);color:#fff;padding:9px 0 8px;display:grid;justify-items:center;gap:1px}.t-jours small{font-size:13px}.t-jours b{font-size:20px;line-height:1.2}.t-jours i{font-style:normal;font-weight:700;font-size:13px;line-height:20px;min-width:26px;text-align:center;border-radius:99px;background:var(--corail);color:var(--sur-corail);padding:0 5px}.t-jours .vide{background:none}.t-jours .ok{background:#fff}.t-jours .ici{background:#fff;color:var(--sur-corail)}.t-jours .ici .ok{background:var(--corail)}
 #semaine{padding-left:26px;position:relative}#semaine::before{content:"";position:absolute;left:6px;top:14px;bottom:20px;width:2px;background:var(--color-border-line)}#semaine>*{position:relative}#semaine>:is(.proch,.carte,.cl):not([hidden])::before,.pile>.cl:not([hidden])::before{content:"";position:absolute;left:-26px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--color-bg)}.pile>.cl{position:relative}#semaine>.proch::before{background:var(--corail)!important}.pile{display:contents}#a-nuit{order:-2}.s #semaine>.proch{order:-1}#semaine>.carte{padding:14px 16px}
 .ronds{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.s .rond{min-height:46px;border:1px solid var(--color-border-line);border-radius:13px;align-content:center;font-size:15px;font-weight:600;padding:4px 6px}.rond i{display:none}.s .rond[aria-pressed=true]{background:var(--accent);color:var(--sur-accent);border-color:var(--accent)}
