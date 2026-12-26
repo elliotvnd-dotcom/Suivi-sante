@@ -1,6 +1,6 @@
 /* Connexion à Garmin avec ta clé personnelle : à l'ouverture, l'application demande les nouveautés et les ajoute à ce qu'elle a déjà.
    Elle essaie d'abord Garmin directement, puis le relais si le navigateur l'interdit. */
-const GARMIN_API='https://personal.connectapi.garmin.com',RELAIS='',JETON='/personalapitoken-service/personal-api/personal-api-key/token';
+const GARMIN_API='https://personal.connectapi.garmin.com',RELAIS='https://relais-suivi-sante.vercel.app/api/garmin',JETON='/personalapitoken-service/personal-api/personal-api-key/token';
 const G=()=>memoire.reglages.garmin||null,poseG=v=>regle('garmin',v&&{...G(),...v});let synchro=false;
 const attends=ms=>new Promise(r=>setTimeout(r,ms));
 async function appel(chemin,auth){
