@@ -11,7 +11,7 @@ function propositions(){
     else if(p.type==='Sortie longue'){/* Au plus 10 % de plus que la plus longue sortie des 30 derniers jours */const d=plus(p.date,-30),ref=Math.max(6,...C.filter(c=>c.date>=d&&c.date<=J).map(c=>c.km),...P.filter(x=>F.has(x.id)&&!mesurees().has(x.id)&&x.date>=d&&x.date<=J).map(x=>x.km)),fait=C.some(c=>c.date>=d&&c.date<=J);
       if(fait&&p.km>ref*1.1+.55){const km=Math.max(6,Math.floor(ref*1.1*2)/2);R.push({p,n:{type:'Sortie longue',km,dplus:Math.round(p.dplus*km/p.km/10)*10,titre:`${kmP(km)} km en aisance`,bpm:'135-150 bpm',bloc:false,detail:'En aisance du début à la fin, en marchant dès que ton cœur dépasse 155 bpm en montée.'},raison:`ta plus longue sortie des 30 derniers jours fait ${nb(ref,ref%1?1:0)} km, et dépasser de plus de 10 % augmente le risque de blessure`})}
       else if(p.bloc&&nr>=2)R.push({p,n:{type:'Sortie longue',km:p.km,titre:`${kmP(p.km)} km en aisance`,bpm:'135-150 bpm',bloc:false,detail:'Même distance, sans bloc à effort de course.'},raison:quoi+' : on reprend sans intensité'})}}
-  return R}
+  for(const r of R)[r.n]=zP([{...r.n}]);return R}
 const ajustees=()=>ok('plan')?dash.data('plan').data.filter(p=>p.avant&&p.date>=auj()):[];
 dash.onData(()=>{iq('#ajust').hidden=!propositions().length&&!ajustees().length});
 dash.draw('ajust',el=>{const L=propositions(),J=auj(),D=ajustees();el.replaceChildren();
