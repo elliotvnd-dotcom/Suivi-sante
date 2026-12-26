@@ -93,7 +93,7 @@ const JD=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))),plu
 /* En-tête : compte à rebours sur Semaine et Programme, notes du mois sur Bilan */
 let onglet='semaine';const enTete=()=>{document.querySelector('#cime').hidden=onglet!=='semaine'&&onglet!=='programme';const s=document.querySelector('#scores'),o=bo();s.hidden=onglet!=='bilan'||(!!o&&o.vue!=='mois')};
 dash.onData(enTete);
-const TITRES={semaine:'Cette semaine',intime:'Journal',bilan:'Bilan',suivi:'Suivi détaillé',programme:'Programme NTMF',course:'Ma course',reglages:'Réglages'},TABS=Object.keys(TITRES);
+const TITRES={get semaine(){return new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase())},intime:'Journal',bilan:'Bilan',suivi:'Suivi détaillé',programme:'Programme NTMF',course:'Ma course',reglages:'Réglages'},TABS=Object.keys(TITRES);
 function ouvre(t,lien){TABS.forEach(k=>document.querySelectorAll('#'+k+'.tab').forEach(e=>{e.hidden=k!==t}));document.querySelectorAll('.s [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('#choix-periode').forEach(e=>{e.hidden=t!=='bilan'&&t!=='suivi'});onglet=t;enTete();document.querySelector('#titre').textContent=TITRES[t];document.querySelector('#st-garmin').hidden=t==='intime';document.querySelector('#st-journal').hidden=t!=='intime';if(lien){history.replaceState(null,'','#'+t);scrollTo(0,0)}dash.redessine()}
 document.querySelectorAll('.s [data-tab]').forEach(b=>b.addEventListener('click',()=>ouvre(b.dataset.tab,true)));
 const h0=location.hash.slice(1);ouvre(TABS.includes(h0)?h0:'semaine');addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t))ouvre(t)});
@@ -159,7 +159,7 @@ dash.draw('volume',el=>cadre(el,['semaines'],270,'Kilomètres prévus et courus 
   on(s.append('g').selectAll('rect').data(R.filter(r=>r.couru!=null)).join('rect').attr('x',r=>x(r.semaine)+B*.22).attr('width',B*.56).attr('y',r=>y(r.couru)).attr('height',r=>h-26-y(r.couru)).style('fill',dash.colors[0]),t);
   for(const r of R){s.append('text').attr('x',x(r.semaine)+B/2).attr('y',h-6).attr('text-anchor','middle').text(w<520?r.semaine:'S'+r.semaine);s.append('text').attr('x',x(r.semaine)+B/2).attr('y',y(r.prevu)-5).attr('text-anchor','middle').text(r.prevu)}
 }));
-async function coche(id,fait){let bon=true;try{await fiche('seances',id).set({fait})}catch{bon=false}document.querySelectorAll('.s [data-erreur]').forEach(p=>{p.hidden=bon});if(!bon){dash.draw('seances');dash.draw('semseances')}}
+async function coche(id,fait){let bon=true;try{await fiche('seances',id).set({fait})}catch{bon=false}document.querySelectorAll('.s [data-erreur]').forEach(p=>{p.hidden=bon});if(!bon){dash.draw('seances')}}
 const faites=()=>{const c=dash.data('coches');return new Set((c.status==='ok'?c.data:[]).filter(r=>r.fait===true||r.fait==='true').map(r=>r.id))};
 function lignesSea(D,f,F){
   const L=D.selectAll('label').data(f,p=>p.id).join(e=>{const l=e.append('label').attr('class','sea');l.append('input').attr('type','checkbox').on('change',(ev,p)=>coche(p.id,ev.target.checked));const t=l.append('span');t.append('b');t.append('small');l.append('span').attr('class','k');return l});
@@ -184,8 +184,6 @@ dash.draw('ptype',el=>{const p=ok('plan')&&proch();el.textContent=p?`${p.titre},
 const allure=p=>p.titre.replace(/^NTMF : 42 km /,'').replace(/^\d+ km (à|dont) /,'').replace(/ à 165-175 bpm$/,'').replace(/^./,c=>c.toUpperCase());
 dash.draw('pdetail',el=>{const p=ok('plan')&&proch();el.textContent=p?allure(p)+(p.bpm?' · '+p.bpm:'')+`${p.dplus?' · '+nb(p.dplus)+' m D+':''}`:'Bravo pour ta préparation.'});
 dash.draw('pkm',el=>{const p=ok('plan')&&proch();el.textContent=p&&p.km?nb(p.km)+' km':''});
-dash.draw('semtitre',el=>{if(!ok('plan')){el.textContent='—';return}const n=semC(),P=dash.data('plan').data.filter(p=>p.sem===n);el.textContent=`Semaine ${n} : ${nb(d3.sum(P,p=>p.km))} km, du ${jr(P[0].debut)} au ${jr(plus(P[0].debut,6))}`});
-dash.draw('semseances',el=>{if(!ok('plan')){el.replaceChildren('—');return}if(!el.querySelector('label'))el.replaceChildren();const n=semC();lignesSea(d3.select(el),()=>dash.data('plan').data.filter(p=>p.sem===n),faites())});
 /* Journal */
 const q=x=>document.querySelector(x),montre=(...v)=>{for(const k of ['j-fait','j-efface','j-rate','o-fait','o-invalide','o-rate'])document.querySelectorAll('#'+k).forEach(e=>{e.hidden=!v.includes(k)})};
 const perso=async(c,id)=>fiche(c,id);
