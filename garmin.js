@@ -29,16 +29,19 @@ function fit(o){
     let ts=val(253);if(ts!=null)horo=ts;else if(comp){const dec=h&31;horo=horo-(horo%32)+dec+(dec<horo%32?32:0);ts=horo}
     if(d.num===0){genre=val(0);if(genre!==32&&genre!==4)return [null,[]]}
     else if(d.num===227&&genre===32){const s=val(0),t=val(1);if(t!=null&&s>0)pts.push([t+EPOQUE,s])}
-    else if(d.num===20&&genre===4&&ts!=null){const m=val(5),c=val(3);if(m!=null&&c)pts.push([ts+EPOQUE,m/100,c])}
+    else if(d.num===20&&genre===4&&ts!=null){const m=val(5),c=val(3),al=val(78)??val(2);if(m!=null&&c)pts.push([ts+EPOQUE,m/100,c,val(4),al==null?null:al/5-500])}
     i+=d.l}}catch(e){if(!(e instanceof RangeError))throw e}
   return [genre,pts]}
 /* --- Calculs --- */
 const ron=(x,k)=>{if(x==null||Number.isNaN(x))return null;const p=10**k,y=x*p,f=Math.floor(y),d=y-f;return (d>.5||(d===.5&&f%2)?f+1:f)/p};
 const moyV=V=>V.reduce((a,b)=>a+b,0)/V.length,utc=s=>Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(s)?s:s+'Z')/1000,iso=(ms,n)=>new Date(ms).toISOString().slice(0,n).replace('T',' ');
 const paris=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-const troncons=(c,P)=>{const R=[];let bas=0,tot=0;const G=new Map();
-      P.forEach((p,i)=>{const dt=i?Math.min(10,Math.max(0,p[0]-P[i-1][0])):0;tot+=dt;if(p[2]<=FACILE)bas+=dt;const k=Math.floor(p[1]/1000);let q=G.get(k);if(!q)G.set(k,q={a:p[1],z:p[1],dt:0,f:0});q.a=Math.min(q.a,p[1]);q.z=Math.max(q.z,p[1]);q.dt+=dt;q.f+=p[2]*dt});
-      if(tot)c.sous150=ron(100*bas/tot,0);for(const [k,q] of [...G].sort((a,b)=>a[0]-b[0])){const d=q.z-q.a;if(d>=300)R.push({id:c.id,km:k+1,allure:ron(q.dt/60/(d/1000),2),fc:ron(q.f/Math.max(q.dt,1),0),metres:ron(d,0)})}return R};
+/* Dérive du cœur : baisse du rapport vitesse / cœur entre les deux moitiés, sans les 8 premières minutes. passe : minute où le cœur dépasse 150 bpm pour de bon (une minute d'affilée). */
+function fond(c,P){c.dec=c.passe=null;const t0=P[0][0];let deb=null;for(const p of P){if(p[2]>FACILE){deb??=p[0];if(p[0]-deb>=60){c.passe=ron((deb-t0)/60,0);break}}else deb=null}
+  const Q=P.filter(p=>p[0]-t0>=480);if(Q.length<600||Q.at(-1)[0]-Q[0][0]<1500)return;const mi=(Q[0][0]+Q.at(-1)[0])/2,ef=L=>{let d=0,t=0,f=0;for(let i=1;i<L.length;i++){const dt=L[i][0]-L[i-1][0];if(dt<=0||dt>10)continue;d+=L[i][1]-L[i-1][1];t+=dt;f+=L[i][2]*dt}return t?(d/t)/(f/t):null},a=ef(Q.filter(p=>p[0]<=mi)),b=ef(Q.filter(p=>p[0]>mi));if(a&&b)c.dec=ron(100*(a-b)/a,1)}
+const troncons=(c,P)=>{const R=[];fond(c,P);let bas=0,tot=0;const G=new Map();
+      P.forEach((p,i)=>{const dt=i?Math.min(10,Math.max(0,p[0]-P[i-1][0])):0;tot+=dt;if(p[2]<=FACILE)bas+=dt;const k=Math.floor(p[1]/1000);let q=G.get(k);if(!q)G.set(k,q={a:p[1],z:p[1],dt:0,f:0,c:0,ct:0,m:0,s:null});if(p[3]>0){q.c+=2*p[3]*dt;q.ct+=dt}if(p[4]!=null){if(q.s==null||p[4]<q.s)q.s=p[4];else if(p[4]-q.s>=1){q.m+=p[4]-q.s;q.s=p[4]}}q.a=Math.min(q.a,p[1]);q.z=Math.max(q.z,p[1]);q.dt+=dt;q.f+=p[2]*dt});
+      if(tot)c.sous150=ron(100*bas/tot,0);for(const [k,q] of [...G].sort((a,b)=>a[0]-b[0])){const d=q.z-q.a;if(d>=300)R.push({id:c.id,km:k+1,allure:ron(q.dt/60/(d/1000),2),fc:ron(q.f/Math.max(q.dt,1),0),metres:ron(d,0),cad:q.ct?ron(q.c/q.ct,0):null,mont:q.s==null?null:ron(q.m,0)})}return R};
 /* Moyennes par mois, du mois m à la date fin */
 function moisDe(m,fin,T2,C){const mois=[];
   for(;m<=fin.slice(0,7);){const [a,k]=m.split('-').map(Number),der=new Date(Date.UTC(a,k,0)).toISOString().slice(0,10),jusquau=der<fin?der:fin,sem=+jusquau.slice(8)/7,j=T2.filter(x=>x.date.startsWith(m)),c=C.filter(x=>x.date.startsWith(m)),n=j.filter(x=>x.heures!=null),portes=j.filter(x=>x.porte).length;
@@ -72,15 +75,15 @@ async function calcule(fichier){
   mois.push(...moisDe(D[0].slice(0,7),fin,T2,C));
   const choisit=(r,L)=>Object.fromEntries(L.map(k=>[k,typeof r[k]==='number'?ron(r[k],2):r[k]??null]));
   K.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:a.km-b.km);
-  return {mois,jours:T2.map(r=>choisit(r,['date','batterie','score','heures','coucher','stress_nuit','stress_soir','fc_nuit','stress_jour','fc_repos','pas','minutes','course'])),courses:C.map(c=>choisit(c,['id','date','km','minutes','allure','fc','dplus','sous150'])),courbes,kilometres:K,respirations}}
+  return {mois,jours:T2.map(r=>choisit(r,['date','batterie','score','heures','coucher','stress_nuit','stress_soir','fc_nuit','stress_jour','fc_repos','pas','minutes','course'])),courses:C.map(c=>choisit(c,['id','date','km','minutes','allure','fc','dplus','sous150',...('dec' in c?['dec','passe']:[])])),courbes,kilometres:K,respirations}}
 /* --- Nouveautés reçues par la connexion : elles complètent les données du zip sans jamais remplacer une journée déjà complète.
    Sur les jours communs, chaque mesure est comparée au zip ; celle qui diffère trop est écartée. Le stress minute par minute n'existe que dans le zip. --- */
 const TOL={heures:.05,coucher:.05,score:1,stress_nuit:1.5,fc_nuit:2,batterie:2,stress_jour:2,fc_repos:1,pas:150,minutes:5},msU=v=>typeof v==='number'?v/1000:utc(v),nul=v=>v==null||v<0?null:v;
 /* Mesures détaillées d'une course. La cadence maximale est laissée de côté : elle est souvent faussée par un pic isolé. */
-const PLUS=['fcmax','z','cadence','foulee','descente','calories','sueur','te','tean','charge','energie','arret','marche','pointe','sol','osc'];
+const PLUS=['dec','passe','fcmax','z','cadence','foulee','descente','calories','sueur','te','tean','charge','energie','arret','marche','pointe','sol','osc'];
 const plusDe=a=>{const n=v=>typeof v==='number'&&Number.isFinite(v)?v:null,z=[1,2,3,4,5].map(i=>n(a['hrTimeInZone_'+i])||0),ec=n(a.elapsedDuration),W=(a.splitSummaries||[]).find(s=>s.splitType==='RWD_WALK');
   return {fcmax:n(a.maxHR),z:z.some(x=>x)?z.map(x=>ron(x,0)):null,cadence:n(a.averageRunningCadenceInStepsPerMinute),foulee:n(a.avgStrideLength)==null?null:a.avgStrideLength/100,descente:n(a.elevationLoss),calories:n(a.calories),sueur:n(a.waterEstimated),te:n(a.aerobicTrainingEffect),tean:n(a.anaerobicTrainingEffect),charge:n(a.activityTrainingLoad),energie:n(a.differenceBodyBattery),arret:ec==null?null:Math.max(0,ec-a.duration),marche:W?n(W.duration):null,pointe:a.maxSpeed>0?1000/60/a.maxSpeed:null,sol:n(a.avgGroundContactTime),osc:n(a.avgVerticalOscillation)}};
-async function auto({anciennes,avant,sommeils,resumes,activites,fits,debut,finZip,auj,ecartes}){
+async function auto({refaire,anciennes,avant,sommeils,resumes,activites,fits,debut,finZip,auj,ecartes}){
   const S=new Map();for(const s of sommeils){if(!s?.sleepStartTimestampGMT)continue;const heures=((s.deepSleepSeconds||0)+(s.lightSleepSeconds||0)+(s.remSleepSeconds||0))/3600,av=S.get(s.calendarDate);if(!heures||av&&av.heures>heures)continue;const [h,m]=paris.format(new Date(msU(s.sleepStartTimestampGMT)*1000)).split(':').map(Number);
     S.set(s.calendarDate,{heures,coucher:(h+m/60-12+24)%24+12,score:s.sleepScores?.overall?.value??null,stress_nuit:nul(s.avgSleepStress),fc_nuit:nul(s.avgHeartRate)})}
   const CH=['date','batterie','score','heures','coucher','stress_nuit','stress_soir','fc_nuit','stress_jour','fc_repos','pas','minutes','course'],N=new Map(),dates=new Set([...S.keys(),...Object.keys(resumes)].filter(d=>d>=debut&&d<=auj));
@@ -94,6 +97,8 @@ async function auto({anciennes,avant,sommeils,resumes,activites,fits,debut,finZi
       const c={id,date:id.slice(0,10),km:a.distance/1000,minutes:a.duration/60,fc:a.averageHR??null,dplus:a.elevationGain||0,sous150:null};c.allure=c.minutes/c.km;
       if(B.has(a.activityId))try{for(const f of await zip(B.get(a.activityId)))if(/\.fit$/i.test(f.nom)){const [g,P]=fit(await (await contenu(f)).arrayBuffer());if(g===4&&P.length>=100)K.push(...troncons(c,P))}}catch{}
       C.push(c)}}
+  /* Relecture des courses connues dont le détail au kilomètre date d'avant la cadence et l'altitude */
+  for(const [id,b] of refaire||[]){const i=C.findIndex(c=>c.id===id);if(i<0)continue;try{for(const f of await zip(b))if(/\.fit$/i.test(f.nom)){const [g,P]=fit(await (await contenu(f)).arrayBuffer());if(g===4&&P.length>=100){const c={...C[i]},R=troncons(c,P);if(R.length){C[i]=c;for(let k=K.length;k--;)if(K[k].id===id)K.splice(k,1);K.push(...R)}}}}catch{}}
   const respirations=[...avant.respirations],rv=new Set(respirations.map(r=>r.id));for(const a of activites){const id=cle(a);if(/breath|meditat/.test(type(a))&&id&&!rv.has(id)){rv.add(id);respirations.push({id,date:iso(Date.parse(id.replace(' ','T')+'Z')-144e5,10),minutes:ron(a.duration/60,1),fc:a.averageHR??null,avant:null,pendant:null,apres:null})}}
   const choisit=(r,L)=>Object.fromEntries(L.map(k=>[k,typeof r[k]==='number'?ron(r[k],2):r[k]??null])),couru=new Set(C.map(c=>c.date));
   for(const [d,n] of N){if(d<finZip)continue;const a=A.get(d)||{},r={...n};for(const k of CH)if(k!=='date'&&(ecartes.includes(k)||r[k]==null))r[k]=a[k]??null;r.course=couru.has(d)?1:0;A.set(d,choisit(r,CH))}
@@ -101,5 +106,5 @@ async function auto({anciennes,avant,sommeils,resumes,activites,fits,debut,finZi
   C.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);K.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:a.km-b.km);respirations.sort((a,b)=>a.id<b.id?-1:1);
   const jours=[...A.values()].sort((a,b)=>a.date<b.date?-1:1),m=finZip.slice(0,7),neufs=moisDe(m,auj,jours.map(j=>({...j,porte:j.pas!=null})),C.map(c=>({...c,vo2:V.get(c.id)??null}))),am=new Map(avant.mois.map(x=>[x.mois,x]));
   for(const x of neufs)if(x.vo2==null)x.vo2=am.get(x.mois)?.vo2??null;
-  return {tables:{mois:[...avant.mois.filter(x=>x.mois<m),...neufs],jours,courses:C.map(c=>choisit(c,['id','date','km','minutes','allure','fc','dplus','sous150',...(anciennes||'fcmax' in c?PLUS:[])])),kilometres:K,respirations},ecartes:rend,controle}}
+  return {tables:{mois:[...avant.mois.filter(x=>x.mois<m),...neufs],jours,courses:C.map(c=>choisit(c,['id','date','km','minutes','allure','fc','dplus','sous150',...(anciennes||'fcmax' in c||'dec' in c?PLUS:[])])),kilometres:K,respirations},ecartes:rend,controle}}
 self.onmessage=async e=>{try{self.postMessage({fini:e.data.auto?await auto(e.data.auto):await calcule(e.data)})}catch(x){self.postMessage({erreur:x?.message||'La lecture a échoué.'})}};
