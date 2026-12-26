@@ -171,10 +171,10 @@ function lignesSea(D,f,F){
 dash.draw('seances',el=>{
   if(!ok('plan')){el.replaceChildren('—');return}
   if(!el.querySelector('details'))el.replaceChildren();
-  const P=dash.data('plan').data,F=faites(),J=auj(),W=d3.groups(P,p=>p.sem).map(([n,s])=>({n,s,fin:plus(s[0].debut,6)})),act=(W.find(x=>x.fin>=J)||W[W.length-1]).n;
-  const ce=el.dataset.k?.startsWith('e:')?etapes().find(e=>cleE(e)===el.dataset.k.slice(2)):null,fe=ce?lundiD(ce.date):'',WE=el.dataset.k?.startsWith('e:')?(ce&&etapesV().includes(ce)?W.filter(x=>x.s[0].debut<=fe&&x.s[0].debut>=plus(fe,-7*PREPA(ce.km))):[]):W;
+  const ka=el.dataset.k||'',Ms=ka.startsWith('s:')?chaineV().find(c=>cleM(c)===ka.slice(2)):ka.startsWith('e:')?(e=>e&&hote(e))(etapes().find(e=>cleE(e)===ka.slice(2))):null;if(ka.startsWith('s:')&&!Ms)return;const P=Ms?planDe(Ms):!ka&&chaineV().length>1?planTout():dash.data('plan').data,F=faites(),J=auj(),W=d3.groups(P,p=>p.sem).map(([n,s])=>({n,s,fin:plus(s[0].debut,6)})),act=(W.find(x=>x.fin>=J)||W[W.length-1]).n;
+  const ce=el.dataset.k?.startsWith('e:')?etapes().find(e=>cleE(e)===el.dataset.k.slice(2)):null,fe=ce?lundiD(ce.date):'',WE=el.dataset.k?.startsWith('e:')?(ce&&Ms&&etapesV(Ms).includes(ce)?W.filter(x=>x.s[0].debut<=fe&&x.s[0].debut>=plus(fe,-7*PREPA(ce.km))):[]):W;
   const D=d3.select(el).selectAll('details').data(el.dataset.k==='act'?W.filter(x=>x.n===act):WE,d=>d.n).join(e=>{const d=e.append('details').attr('class','sem').property('open',x=>el.dataset.k==='act'&&x.n===act);const s=d.append('summary').append('span');s.append('b');s.append('small');return d});
-  D.select('summary b').text(d=>`Semaine ${d.n} · ${nb(d3.sum(d.s.filter(p=>!p.facultatif),p=>p.km))} km`);D.select('summary small').text(d=>`${jr(d.s[0].debut)} – ${jr(d.fin)} · ${d.s[0].phase} · ${d.s.filter(p=>F.has(p.id)).length}/${d.s.filter(p=>p.type!=='Repos'&&!p.facultatif).length} faites`);
+  D.select('summary b').text(d=>`Semaine ${d.n} · ${nb(d3.sum(d.s.filter(p=>!p.facultatif),p=>p.km))} km`);D.select('summary small').text(d=>`${jr(d.s[0].debut)} – ${jr(d.fin)} · ${d.s[0].phase}${d.s[0].cible?` · ${d.s[0].cible}`:''} · ${d.s.filter(p=>F.has(p.id)).length}/${d.s.filter(p=>p.type!=='Repos'&&!p.facultatif).length} faites`);
   lignesSea(D,d=>d.s,F);
 });
 
