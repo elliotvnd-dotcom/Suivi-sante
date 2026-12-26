@@ -26,9 +26,6 @@ dash.calc('fiche',{inputs:['mois','objectifs','jours','courses','bornes'],title:
   const c=L.find(m=>m.mois===dash.params().mois)||L[L.length-1],i=mois.indexOf(c),p=mois[i-1]||{},d=mois.slice(Math.max(0,i-12),i);
   return objectifs.map(k=>{const v=c[k.cle],a=d.map(m=>m[k.cle]).filter(x=>x!=null);
     return {indicateur:k.nom,unite:k.unite,valeur:f(v,k.format),precedent:f(p[k.cle],k.format),moyenne:f(a.length?a.reduce((x,y)=>x+y,0)/a.length:null,k.format),objectif:(k.sens==='min'?'≥ ':'≤ ')+f(k.cible,k.format),etat:v==null?'Pas assez de données':(k.sens==='min'?r(v,k.format)>=k.cible:r(v,k.format)<=k.cible)?'Atteint':'À améliorer'}})}});
-dash.calc('sorties',{inputs:['courses','bornes'],title:'Courses de la période',description:'Sorties de plus de 1 km de la période affichée.',fn:(courses,bornes)=>{
-  const o=bornes[0];if(!o)return [];const n=(v,d)=>(+v).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-  return courses.filter(r=>r.date>=o.du&&r.date<=o.au).map(r=>{const t=Math.round(r.allure*60);return {id:r.id,date:r.date,sous150:r.sous150==null?'—':n(r.sous150,0)+' %',km:n(r.km,1)+' km',allure:Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' /km',fc:r.fc==null?'—':n(r.fc,0)+' bpm',dplus:n(r.dplus,0)+' m',effort:r.fc==null?'—':r.fc<=150?'Facile':r.fc<=160?'Soutenu':'Intense'}})}});
 const ok=(...i)=>i.every(k=>dash.data(k).status==='ok');
 dash.draw('fin',el=>{const L=ok('mois')?vus():[];el.textContent=L.length?jr(L[L.length-1].jusquau)+' '+L[L.length-1].mois.slice(0,4):'—'});
 dash.draw('choix',el=>{if(!ok('mois')){el.replaceChildren();return}el.replaceChildren(...vus().reverse().map(m=>new Option(nm(m.mois),m.mois)));el.value=cur().mois;el.onchange=()=>va(el.value)});
@@ -44,8 +41,7 @@ document.querySelectorAll('#p-du,#p-au').forEach(e=>e.addEventListener('change',
 dash.onData(()=>{const o=bo();if(!o)return;const L=vus(),i=L.indexOf(cur()),v=o.vue,cache=(q,h)=>document.querySelectorAll(q).forEach(e=>{e.hidden=h});
   document.querySelectorAll('.s [data-vue]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vue===v));cache('#p-mois',v!=='mois');cache('#p-date',v!=='jour'&&v!=='semaine');cache('#p-du,#p-au',v!=='periode');cache('#v-mois',v!=='mois');cache('#v-per',v==='mois');
   for(const [q,x] of [['#p-date',o.du],['#p-du',o.du],['#p-au',o.au]])document.querySelectorAll(q).forEach(e=>{if(document.activeElement!==e||e.validity.valid)e.value=x});
-  document.querySelectorAll('.s [data-pas]').forEach(b=>{b.disabled=v==='mois'?!L[i+ +b.dataset.pas]:+b.dataset.pas>0?o.au>=o.fin:o.du<=dash.data('mois').data[0].mois+'-01'});
-  const g=dash.data('sorties'),vide=g.status==='ok'&&!g.data.length;document.querySelectorAll('#aucune').forEach(e=>{e.hidden=!vide});document.querySelectorAll('#tab-courses').forEach(e=>{e.hidden=vide})});
+  document.querySelectorAll('.s [data-pas]').forEach(b=>{b.disabled=v==='mois'?!L[i+ +b.dataset.pas]:+b.dataset.pas>0?o.au>=o.fin:o.du<=dash.data('mois').data[0].mois+'-01'});});
 /* Résumé automatique d'un mois sans commentaire rédigé */
 const ACT={score:'Garder des horaires de coucher réguliers',heures:'Te coucher 30 minutes plus tôt',tardives:'Éviter les couchers après 1 h',agitees:'Repérer ce qui précède tes nuits agitées dans les Détails du soir',batterie:'Prévoir une soirée calme après les journées chargées',stress_jour:'Placer une pause de 5 minutes de respiration dans la journée',fc_repos:'Privilégier la récupération avant d’ajouter de l’intensité',pas:'Ajouter une marche de 20 minutes par jour',minutes_sem:'Répartir l’activité sur plusieurs jours de la semaine',sorties_sem:'Bloquer tes 3 créneaux de course à l’avance',km_sem:'Suivre les distances du programme, sans rattraper',faciles:'Courir tes footings sous 150 bpm'};
 const noteDe=()=>{const m=cur().mois,n=ok('mois','notes')&&dash.data('notes').data.find(r=>r.mois===m);if(n||!ok('mois','objectifs'))return n;const c=cur(),v=(x,k)=>k==='h'?hm(x):k==='%'?nb(x)+' %':nb(x,k==='1'?1:0),O=dash.data('objectifs').data.filter(o=>c[o.cle]!=null),a=k=>k==='h'?60:k==='1'?10:1,bon=o=>{const x=Math.round(c[o.cle]*a(o.format))/a(o.format);return o.sens==='min'?x>=o.cible:x<=o.cible},t=o=>`${o.nom} : ${v(c[o.cle],o.format)}, pour un objectif de ${v(o.cible,o.format)}`,oui=O.filter(bon),non=O.filter(o=>!bon(o));if(!O.length)return null;
@@ -57,7 +53,6 @@ dash.draw('bil',note('bilan'));
 dash.draw('couv',el=>{if(!ok('mois')){el.textContent='—';return}const c=cur(),j=+c.jusquau.slice(8);el.textContent=`${c.nuits} nuits enregistrées et ${c.jours_portes} journées bien mesurées sur ${j} jours`+(j<new Date(Date.UTC(+c.mois.slice(0,4),+c.mois.slice(5),0)).getUTCDate()?', mois incomplet.':'.')});
 const lignes=(el,R,cols,cle)=>d3.select(el).selectAll('tr').data(R,r=>r[cle]).join('tr').attr('data-key',r=>r[cle]).each(function(r){d3.select(this).selectAll('td').data(cols).join('td').attr('class',k=>k==='moyenne'||k==='precedent'||k==='dplus'?'m12':k==='valeur'?'v':k==='etat'?(r.etat==='Atteint'?'ok':r.etat==='À améliorer'?'ko':'na'):null).text(k=>k==='date'?jr(r.date)+(cur().mois===r.date.slice(0,7)?'':' '+r.date.slice(0,4)):r[k])});
 dash.draw('fiche',el=>{const g=dash.data('fiche');lignes(el,g.status==='ok'?g.data:[],['indicateur','valeur','precedent','moyenne','objectif','etat'],'indicateur')});
-dash.draw('sorties',el=>{const g=dash.data('sorties');lignes(el,g.status==='ok'?g.data:[],['date','km','allure','fc','sous150','dplus','effort'],'id')});
 function cadre(el,ids,h,label,fn){el.replaceChildren();if(!ok(...ids)){el.textContent=ids.some(i=>dash.data(i).status==='error')?'Ce graphique n’a pas pu se charger.':'—';return}
   const w=el.clientWidth||320,s=d3.select(el).append('svg').attr('width',w).attr('height',h).attr('role','img').attr('aria-label',label),tip=d3.select(el).append('div').attr('class','tip').attr('hidden','');
   fn(s,w,(sel,txt)=>sel.on('pointerenter pointermove',(e,d)=>{tip.attr('hidden',null).text(txt(d));const b=el.getBoundingClientRect(),t=tip.node();t.style.left=Math.max(0,Math.min(w-t.offsetWidth,e.clientX-b.left+10))+'px';t.style.top=Math.max(0,e.clientY-b.top-t.offsetHeight-10)+'px'}).on('pointerleave',()=>tip.attr('hidden','')))}
@@ -98,7 +93,7 @@ const JD=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))),plu
 /* En-tête : compte à rebours sur Semaine et Programme, notes du mois sur Bilan */
 let onglet='semaine';const enTete=()=>{document.querySelector('#cime').hidden=onglet!=='semaine'&&onglet!=='programme';const s=document.querySelector('#scores'),o=bo();s.hidden=onglet!=='bilan'||(!!o&&o.vue!=='mois')};
 dash.onData(enTete);
-const TITRES={semaine:'Cette semaine',intime:'Journal',bilan:'Bilan',suivi:'Suivi détaillé',programme:'Programme NTMF',reglages:'Réglages'},TABS=Object.keys(TITRES);
+const TITRES={semaine:'Cette semaine',intime:'Journal',bilan:'Bilan',suivi:'Suivi détaillé',programme:'Programme NTMF',course:'Ma course',reglages:'Réglages'},TABS=Object.keys(TITRES);
 function ouvre(t,lien){TABS.forEach(k=>document.querySelectorAll('#'+k+'.tab').forEach(e=>{e.hidden=k!==t}));document.querySelectorAll('.s [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('#choix-periode').forEach(e=>{e.hidden=t!=='bilan'&&t!=='suivi'});onglet=t;enTete();document.querySelector('#titre').textContent=TITRES[t];document.querySelector('#st-garmin').hidden=t==='intime';document.querySelector('#st-journal').hidden=t!=='intime';if(lien){history.replaceState(null,'','#'+t);scrollTo(0,0)}dash.redessine()}
 document.querySelectorAll('.s [data-tab]').forEach(b=>b.addEventListener('click',()=>ouvre(b.dataset.tab,true)));
 const h0=location.hash.slice(1);ouvre(TABS.includes(h0)?h0:'semaine');addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t))ouvre(t)});
@@ -241,9 +236,7 @@ dash.draw('coucher',el=>cadre(el,['coucher'],240,'Score de sommeil moyen selon l
 /* Prévu et couru */
 dash.calc('controle',{inputs:['plan','courses','mois'],title:'Contrôle des séances',description:'Associe chaque course à la séance la plus proche de la même semaine (date et distance), puis vérifie la distance (80 % au moins) et le cœur moyen des sorties faciles (150 bpm au plus).',fn:(plan,courses,mois)=>{
   const fin=mois.length?mois[mois.length-1].jusquau:'',J=d=>Date.parse(d+'T00:00:00Z')/864e5,n=(v,k)=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:k}),O=[];
-  for(const w of [...new Set(plan.map(p=>p.sem))]){const P=plan.filter(p=>p.sem===w),C=courses.filter(c=>J(c.date)>=J(P[0].debut)&&J(c.date)<J(P[0].debut)+7),T=[],M=new Map(),U=new Set();
-    P.forEach(p=>C.forEach((c,i)=>T.push([Math.abs(J(c.date)-J(p.date))+Math.abs(c.km-p.km)/3,p,i])));T.sort((a,b)=>a[0]-b[0]);
-    for(const [,p,i] of T)if(!M.has(p.id)&&!U.has(i)){M.set(p.id,C[i]);U.add(i)}
+  for(const w of [...new Set(plan.map(p=>p.sem))]){const P=plan.filter(p=>p.sem===w),C=courses.filter(c=>J(c.date)>=J(P[0].debut)&&J(c.date)<J(P[0].debut)+7),{M,U}=apparie(P,C);
     for(const p of P){const c=M.get(p.id);if(!c&&p.date>fin)continue;const f=p.type==='Footing facile'||p.type==='Sortie longue';
       O.push({id:p.id,seance:`S${w} · ${p.type}`,prevu:n(p.km,0)+' km · '+p.bpm,couru:c?n(c.km,1)+' km à '+Math.floor(Math.round(c.allure*60)/60)+':'+String(Math.round(c.allure*60)%60).padStart(2,'0')+' /km':'—',fc:c&&c.fc!=null?n(c.fc,0)+' bpm'+(c.sous150!=null?' · '+n(c.sous150,0)+' % sous 150':''):'—',montee:c?n(c.dplus,0)+' m'+(p.dplus?' / '+n(p.dplus,0):''):'—',verdict:!c?'Non courue':c.km<p.km*.8?'Trop courte':f&&c.fc>150?'Trop intense':'Conforme'})}
     C.forEach((c,i)=>{if(!U.has(i))O.push({id:c.date+'-'+i,seance:`S${w} · Hors programme`,prevu:'—',couru:n(c.km,1)+' km',fc:c.fc!=null?n(c.fc,0)+' bpm':'—',montee:n(c.dplus,0)+' m',verdict:'En plus'})})}
@@ -274,7 +267,6 @@ dash.draw('pnuits',el=>cadre(el,['mois','jours','bornes'],230,'Heures de sommeil
   if(B>=44&&!sem)s.append('g').selectAll('text').data(V).join('text').attr('x',r=>x(r.date)+B/2).attr('y',r=>y(r.heures)-6).attr('text-anchor','middle').style('fill','var(--color-fg)').text(r=>hm(r.heures));
   s.append('line').attr('x1',g).attr('x2',w).attr('y1',y(7)).attr('y2',y(7)).style('stroke','var(--color-fg)').attr('stroke-dasharray','4 4').style('pointer-events','none');
 }));
-dash.draw('pcourses',el=>{const g=dash.data('sorties'),R=g.status==='ok'?g.data:[];d3.select(el).selectAll('li').data(R.length?R.map(r=>`${jr(r.date)} : ${r.km} à ${r.allure}, ${r.fc}, ${r.sous150} du temps sous 150 bpm`):['Aucune course sur cette période.']).join('li').text(t=>t)});
 dash.draw('pjournal',el=>{const o=bo(),g=dash.data('journal'),R=o&&g.status==='ok'&&!coffreFerme?carnet().filter(r=>r.id>=dec(o.du,-1)&&r.id<=o.au).sort((a,b)=>a.id<b.id?1:-1).slice(0,31):[];d3.select(el).selectAll('li').data(R.length?R.map(ligneJ):[coffreFerme?'Journal verrouillé.':'Aucune soirée notée.']).join('li').text(t=>t)});
 
 /* Soirée et nuit */
@@ -300,19 +292,13 @@ dash.draw('descente',el=>cadre(el,['descente'],220,'Stress moyen par heure de so
   const B=(w-60)/7,v=q=>q==null?'—':nb(q);on(s.append('g').selectAll('rect').data(R).join('rect').attr('x',r=>x(r.heure)-B/2).attr('width',B).attr('y',0).attr('height',h-40).style('fill','transparent'),r=>`Heure ${r.heure}\nAffiché ${v(r.periode)}\nNuits calmes ${v(r.calme)}\nNuits agitées ${v(r.agitee)}`);
 }));
 /* Kilomètre par kilomètre */
-const course=()=>{const g=dash.data('sorties'),R=g.status==='ok'?g.data:[];return R.find(r=>r.id===dash.params().course)||R[R.length-1]};
-dash.draw('choixcourse',el=>{const g=dash.data('sorties'),R=g.status==='ok'?g.data:[];el.replaceChildren(...[...R].reverse().map(r=>new Option(`${jr(r.date)} : ${r.km} à ${r.allure}`,r.id)));const c=course();if(c)el.value=c.id;el.onchange=()=>dash.setParams({course:el.value})});
-const kmC=()=>{const c=course();return c&&ok('kilometres')?dash.data('kilometres').data.filter(k=>k.id===c.id):[]};
-dash.draw('kphrase',el=>{const c=course(),K=kmC().filter(k=>k.metres>=900);if(!c||K.length<3){el.textContent='Pas de détail pour cette course.';return}const d=K[K.length-1],m=d3.mean(K.slice(0,-1),k=>k.allure),e=Math.round((m-d.allure)*60);
-  el.textContent=`${c.sous150} du temps sous 150 bpm. ${e>=10?`Tu finis plus vite : dernier kilomètre complet en ${al(d.allure)}, soit ${e} secondes de moins que la moyenne des autres.`:e<=-10?`Tu ralentis à la fin : dernier kilomètre complet en ${al(d.allure)}, soit ${-e} secondes de plus que la moyenne des autres.`:'Allure régulière jusqu’au bout.'}`});
-dash.draw('kms',el=>cadre(el,['kilometres','sorties'],230,'Cœur moyen et temps pour chaque kilomètre de la course choisie',(s,w,on)=>{
+dash.draw('kms',el=>cadre(el,['kilometres','courses'],230,'Cœur moyen et temps pour chaque kilomètre de la course choisie',(s,w,on)=>{
   const K=kmC(),h=230,g=36;if(!K.length){s.append('text').attr('x',w/2).attr('y',h/2).attr('text-anchor','middle').text('Pas de détail pour cette course');return}
   const x=d3.scaleBand(K.map(k=>k.km),[g,w]).padding(.16),y=d3.scaleLinear([Math.min(110,d3.min(K,k=>k.fc)-5),Math.max(180,d3.max(K,k=>k.fc))],[h-24,24]),B=x.bandwidth(),q=Math.ceil(K.length/(w<560?10:24));
   for(const t of [120,150,180]){s.append('line').attr('x1',g).attr('x2',w).attr('y1',y(t)).attr('y2',y(t)).style('stroke','var(--cds-chart-grid)');s.append('text').attr('x',g-6).attr('y',y(t)+4).attr('text-anchor','end').text(t)}
   on(s.append('g').selectAll('rect').data(K).join('rect').attr('x',k=>x(k.km)).attr('width',B).attr('y',k=>y(k.fc)).attr('height',k=>h-24-y(k.fc)).style('fill',k=>k.fc<=150?'var(--color-ok)':k.fc<=160?'var(--color-warn)':'var(--color-bad)'),k=>`Kilomètre ${k.km}${k.metres<900?` (${k.metres} m)`:''}\n${al(k.allure)} /km\n${k.fc} bpm`);
   K.forEach((k,i)=>{if(i%q===0)s.append('text').attr('x',x(k.km)+B/2).attr('y',h-6).attr('text-anchor','middle').text(k.km);if(B>=34)s.append('text').attr('x',x(k.km)+B/2).attr('y',y(k.fc)-6).attr('text-anchor','middle').style('fill','var(--color-fg)').text(al(k.allure))});
 }));
-dash.onData(()=>{const g=dash.data('sorties'),v=g.status==='ok'&&!g.data.length;document.querySelectorAll('.s [data-km]').forEach(e=>{e.hidden=v})});
 
 /* Habitudes */
 const HB=[{k:'meditation',nom:'Méditation',obj:4},{k:'etirements',nom:'Étirements',obj:3},{k:'renfo',nom:'Renforcement',obj:2},{k:'minuit',nom:'Coucher avant minuit',obj:6}];let hs=0;
