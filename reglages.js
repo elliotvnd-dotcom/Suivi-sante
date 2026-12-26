@@ -51,4 +51,4 @@ document.querySelectorAll('details.pli').forEach(d=>d.addEventListener('toggle',
 /* Changement de taille ou de jour */
 let large=innerWidth,jourVu=auj(),att;addEventListener('resize',()=>{if(innerWidth===large)return;large=innerWidth;clearTimeout(att);att=setTimeout(()=>dash.redessine(),120)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auj()!==jourVu){jourVu=auj();if(!touche){D('#j-date').value=jourVu}if(!iTouche)iCharge(jourVu);dash.change()}});
-demarre().then(()=>{coffreFerme=!!memoire.reglages.code;rendVerrou();etatReglages();dash.redessine();ouvreG()}).catch(()=>{D('#accueil').hidden=false;dit('Le stockage de ce navigateur est bloqué. Ouvre l’application dans Chrome, hors navigation privée.',true)});
+demarre().then(()=>{coffreFerme=!!memoire.reglages.code;rendVerrou();etatReglages();etatGarmin();dash.redessine();ouvreG()}).catch(()=>{D('#accueil').hidden=false;dit('Le stockage de ce navigateur est bloqué. Ouvre l’application dans Chrome, hors navigation privée.',true)});
