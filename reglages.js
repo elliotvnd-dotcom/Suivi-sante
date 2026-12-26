@@ -5,7 +5,7 @@ function etatReglages(){
   const plein=!!memoire.tables.mois,n=Object.keys(memoire.perso).length,r=memoire.reglages,vieux=n>0&&r.modifie&&(!r.sauve||r.modifie>r.sauve)&&Date.now()-(r.sauve||r.premier||r.modifie)>14*864e5;
   document.body.classList.toggle('vide',!plein);D('#accueil').hidden=plein;D('#app').hidden=!plein;
   D('#r-garmin').textContent=plein?'Données Garmin jusqu’au '+quandL(memoire.tables.mois.at(-1).jusquau+'T12:00:00')+'. Dernier import : '+quandL(r.importe)+'.':'';
-  D('#r-sauve').textContent=(n?`${n} coche${n>1?'s':''}, soirée${n>1?'s':''} ou réglage${n>1?'s':''} enregistré${n>1?'s':''}. `:'Aucune note personnelle pour l’instant. ')+'Dernière sauvegarde : '+quandL(r.sauve)+'.';
+  D('#r-sauve').textContent=(n?`${n} élément${n>1?'s':''} enregistré${n>1?'s':''} : coches, journal et réglages. `:'Aucune note personnelle pour l’instant. ')+'Dernière sauvegarde : '+quandL(r.sauve)+'.';
   D('#rappel').hidden=!vieux;theme()}
 document.addEventListener('reglages',etatReglages);
 const dit=(t,ko)=>{document.querySelectorAll('.message').forEach(e=>{e.textContent=t;e.className='message '+(ko?'ko':'ok');e.hidden=!t})};
@@ -27,7 +27,7 @@ document.querySelectorAll('.installer button').forEach(b=>b.addEventListener('cl
 
 /* Hors ligne et nouvelles versions */
 /* La nouvelle version s'installe seule ; le bandeau n'apparaît que si une saisie est en cours */
-const saisie=()=>touche||oTouche||!!(D('#h-nom')?.value.trim());
+const saisie=()=>touche||oTouche||iTouche||!!(D('#h-nom')?.value.trim());
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let recharge=false;const eu=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!eu||recharge)return;if(saisie()){D('#maj').hidden=false;return}recharge=true;location.reload()});
   navigator.serviceWorker.register('sw.js').then(r=>{D('#maj button').addEventListener('click',()=>{if(r.waiting)r.waiting.postMessage('passe');else location.reload()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(e=>console.error(e))}
@@ -37,5 +37,5 @@ document.querySelectorAll('details.pli').forEach(d=>d.addEventListener('toggle',
 
 /* Changement de taille ou de jour */
 let large=innerWidth,jourVu=auj(),att;addEventListener('resize',()=>{if(innerWidth===large)return;large=innerWidth;clearTimeout(att);att=setTimeout(()=>dash.redessine(),120)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auj()!==jourVu){jourVu=auj();if(!touche){D('#j-date').value=jourVu}dash.change()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auj()!==jourVu){jourVu=auj();if(!touche){D('#j-date').value=jourVu}if(!iTouche)iCharge(jourVu);dash.change()}});
 demarre().then(()=>{etatReglages();dash.redessine()}).catch(()=>{D('#accueil').hidden=false;dit('Le stockage de ce navigateur est bloqué. Ouvre l’application dans Chrome, hors navigation privée.',true)});

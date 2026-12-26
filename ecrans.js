@@ -94,10 +94,10 @@ const JD=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))),plu
 /* En-tête : compte à rebours sur Semaine et Programme, notes du mois sur Bilan */
 let onglet='semaine';const enTete=()=>{document.querySelector('#cime').hidden=onglet!=='semaine'&&onglet!=='programme';const s=document.querySelector('#scores'),o=bo();s.hidden=onglet!=='bilan'||(!!o&&o.vue!=='mois')};
 dash.onData(enTete);
-const TITRES={semaine:'Cette semaine',bilan:'Bilan',suivi:'Suivi détaillé',programme:'Programme NTMF',reglages:'Réglages'},TABS=Object.keys(TITRES);
-function ouvre(t,lien){TABS.forEach(k=>document.querySelectorAll('#'+k+'.tab').forEach(e=>{e.hidden=k!==t}));document.querySelectorAll('.s [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('#choix-periode').forEach(e=>{e.hidden=t!=='bilan'&&t!=='suivi'});onglet=t;enTete();document.querySelector('#titre').textContent=TITRES[t];if(lien){history.replaceState(null,'','#'+t);scrollTo(0,0)}dash.redessine()}
+const TITRES={semaine:'Cette semaine',intime:'Journal',bilan:'Bilan',suivi:'Suivi détaillé',programme:'Programme NTMF',reglages:'Réglages'},TABS=Object.keys(TITRES);
+function ouvre(t,lien){TABS.forEach(k=>document.querySelectorAll('#'+k+'.tab').forEach(e=>{e.hidden=k!==t}));document.querySelectorAll('.s [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('#choix-periode').forEach(e=>{e.hidden=t!=='bilan'&&t!=='suivi'});onglet=t;enTete();document.querySelector('#titre').textContent=TITRES[t];document.querySelector('#st-garmin').hidden=t==='intime';document.querySelector('#st-journal').hidden=t!=='intime';if(lien){history.replaceState(null,'','#'+t);scrollTo(0,0)}dash.redessine()}
 document.querySelectorAll('.s [data-tab]').forEach(b=>b.addEventListener('click',()=>ouvre(b.dataset.tab,true)));
-const h0=location.hash.slice(1);ouvre(TABS.includes(h0)?h0:'semaine');
+const h0=location.hash.slice(1);ouvre(TABS.includes(h0)?h0:'semaine');addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t))ouvre(t)});
 const debut12=()=>{const m=cur().mois;return (+m.slice(0,4)-1)+m.slice(4)};
 dash.calc('nuitsmois',{inputs:['jours','mois'],title:'Qualité des nuits par mois',description:'Nuits agitées (stress moyen de 35 ou plus), courtes (moins de 7 h, calmes) et bonnes (7 h ou plus, calmes), pour les 12 mois jusqu’au mois affiché.',fn:(jours,mois)=>{
   const L=mois.filter(m=>m.nuits||m.jours_portes||m.sorties);if(!L.length)return [];const c=L.find(m=>m.mois===dash.params().mois)||L[L.length-1],i=mois.indexOf(c);
