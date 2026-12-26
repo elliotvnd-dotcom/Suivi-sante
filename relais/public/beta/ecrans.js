@@ -113,7 +113,7 @@ dash.draw('nuits',el=>cadre(el,['nuitsmois'],270,'Part des nuits bonnes, courtes
 }));
 dash.calc('coeur',{inputs:['courses','mois'],title:'Cœur à allure comparable',description:'Fréquence cardiaque moyenne des sorties d’au moins 5 km courues entre 5:45 et 6:20 /km, par mois.',fn:(courses,mois)=>{
   const L=mois.filter(m=>m.nuits||m.jours_portes||m.sorties);if(!L.length)return [];const c=L.find(m=>m.mois===dash.params().mois)||L[L.length-1],i=mois.indexOf(c);
-  return mois.slice(Math.max(0,i-12),i+1).map(m=>{const G=courses.filter(r=>r.date.startsWith(m.mois)&&r.fc!=null&&r.km>=5&&r.allure>=5.75&&r.allure<=6.334),k=f=>G.reduce((a,r)=>a+r[f],0)/G.length;return {mois:m.mois,sorties:G.length,fc:G.length?Math.round(k('fc')):null,allure:G.length?Math.round(k('allure')*100)/100:null}})}});
+  return mois.slice(Math.max(0,i-12),i+1).map(m=>{const G=courses.filter(r=>r.date.startsWith(m.mois)&&r.fc!=null&&r.km>=5&&r.allure>=bande()[0]&&r.allure<=bande()[1]),k=f=>G.reduce((a,r)=>a+r[f],0)/G.length;return {mois:m.mois,sorties:G.length,fc:G.length?Math.round(k('fc')):null,allure:G.length?Math.round(k('allure')*100)/100:null}})}});
 dash.draw('allure',el=>cadre(el,['coeur'],230,'Fréquence cardiaque moyenne par mois à allure comparable',(s,w,on)=>{
   const R=dash.data('coeur').data,V=R.filter(r=>r.fc!=null),h=230;if(!V.length){s.append('text').attr('x',w/2).attr('y',h/2).attr('text-anchor','middle').text('Aucune sortie à cette allure sur la période');return}
   const x=d3.scalePoint(R.map(r=>r.mois),[50,w-22]),y=d3.scaleLinear([Math.min(140,d3.min(V,r=>r.fc)-4),Math.max(170,d3.max(V,r=>r.fc)+4)],[h-28,22]);
@@ -166,7 +166,7 @@ const cochees=()=>dash.data('coches').data.filter(r=>r.fait===true||r.fait==='tr
 const faites=()=>{const S=new Set(cochees()),R=new Map(dash.data('coches').data.filter(r=>r.refus).map(r=>[r.id,r.refus]));for(const [id,c] of mesurees())if(R.get(id)!==c.id)S.add(id);return S};
 function lignesSea(D,f,F){
   const L=D.selectAll('label').data(f,p=>p.id).join(e=>{const l=e.append('label').attr('class','sea');l.append('input').attr('type','checkbox').on('change',(ev,p)=>coche(p.id,ev.target.checked));const t=l.append('span');t.append('b');t.append('small');l.append('span').attr('class','k');return l});
-  L.select('input').property('checked',p=>F.has(p.id));L.classed('jour-c',p=>p.type==='Course').select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));L.select('small').attr('data-pour',p=>p.pour&&p.type!=='Course'?'Pour : '+p.pour:null);const MM=mesurees();L.select('small').text(p=>{const c=MM.get(p.id);return c&&F.has(p.id)?`Mesuré par ta montre : ${nb(c.km,1)} km le ${jr(c.date)}, ${al(c.allure)} /km${c.fc==null?'':', '+nb(c.fc)+' bpm'}`:`${p.quand}, ${jr(p.date)} : ${p.detail}`});L.select('.k').text(p=>!p.km?'':`${kmP(p.km)}\u00a0km${p.dplus?' · '+nb(p.dplus)+'\u00a0m\u00a0D+':''}`);
+  L.select('input').property('checked',p=>F.has(p.id));L.classed('jour-c',p=>p.type==='Course').select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));L.select('small').attr('data-pour',p=>p.pour&&p.type!=='Course'?'Pour : '+p.pour:null);const MM=mesurees();L.select('small').text(p=>{const c=MM.get(p.id);return c&&F.has(p.id)?`Mesuré par ta montre : ${nb(c.km,1)} km le ${jr(c.date)}, ${al(c.allure)} /km${c.fc==null?'':', '+nb(c.fc)+' bpm'}`:`${p.quand}, ${jr(p.date)}${p.type==='Repos'?'':`, effort visé ${p.r??cibleF(p)} sur 10`} : ${p.detail}`});L.select('.k').text(p=>!p.km?'':`${kmP(p.km)}\u00a0km${p.dplus?' · '+nb(p.dplus)+'\u00a0m\u00a0D+':''}`);
 }
 dash.draw('seances',el=>{
   if(!ok('plan')){el.replaceChildren('—');return}
