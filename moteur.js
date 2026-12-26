@@ -1,15 +1,18 @@
 /* Moteur local : tout est lu et écrit dans la base IndexedDB de ce téléphone. Aucun envoi sur internet. */
-const FORMAT='suivi-sante',GARMIN=['mois','jours','courses','courbes','kilometres','respirations','notes','plan','cibles','objectif'],PERSO={seances:'coches',cibles:'mescibles',journal:'journal',habitudes:'habitudes',intime:'intime'};
+const FORMAT='suivi-sante',GARMIN=['mois','jours','courses','courbes','kilometres','respirations','notes','plan','cibles','objectif'],PERSO={seances:'coches',cibles:'mescibles',journal:'journal',habitudes:'habitudes',intime:'intime',ajustements:'ajustements'};
 const base=(()=>{
   let p;const ouvrir=()=>p||(p=new Promise((ok,ko)=>{const r=indexedDB.open('suivi-sante',1);r.onupgradeneeded=()=>{r.result.createObjectStore('tables');r.result.createObjectStore('perso');r.result.createObjectStore('reglages')};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>{p=null;ko(r.error)}}));
   const tx=async(noms,mode,fn)=>{const d=await ouvrir();return new Promise((ok,ko)=>{const t=d.transaction(noms,mode);let res;t.oncomplete=()=>ok(res);t.onerror=t.onabort=()=>ko(t.error||new Error('base'));fn(t,v=>{res=v})})};
   const tout=nom=>tx([nom],'readonly',(t,r)=>{const o={},c=t.objectStore(nom).openCursor();r(o);c.onsuccess=()=>{const k=c.result;if(k){o[k.key]=k.value;k.continue()}}});
   return {tx,tout}})();
+let coffreFerme=false,douleurVive=false;
 const memoire={tables:{},perso:{},reglages:{}};
 
 const dash=(()=>{
   const calcs={},dessins={},suivis=[];let P={},cache={},prevu=false;
   const table=id=>{
+    if(id==='intime'&&coffreFerme)return {status:'ok',data:[]};
+    if(id==='plan'&&memoire.tables.plan)return {status:'ok',data:memoire.tables.plan.map(p=>{const a=memoire.perso['ajustements/'+p.id];return a&&!a.refus&&a.titre?{...p,...a,avant:p}:p})};
     const c=Object.entries(PERSO).find(x=>x[1]===id);
     if(c){const q=c[0]+'/';return {status:'ok',data:Object.keys(memoire.perso).filter(k=>k.startsWith(q)).sort().map(k=>({id:k.slice(q.length),...memoire.perso[k]}))}}
     const t=memoire.tables[id];return t?{status:'ok',data:t}:{status:'vide',data:[]}};

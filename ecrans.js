@@ -46,9 +46,13 @@ dash.onData(()=>{const o=bo();if(!o)return;const L=vus(),i=L.indexOf(cur()),v=o.
   for(const [q,x] of [['#p-date',o.du],['#p-du',o.du],['#p-au',o.au]])document.querySelectorAll(q).forEach(e=>{if(document.activeElement!==e||e.validity.valid)e.value=x});
   document.querySelectorAll('.s [data-pas]').forEach(b=>{b.disabled=v==='mois'?!L[i+ +b.dataset.pas]:+b.dataset.pas>0?o.au>=o.fin:o.du<=dash.data('mois').data[0].mois+'-01'});
   const g=dash.data('sorties'),vide=g.status==='ok'&&!g.data.length;document.querySelectorAll('#aucune').forEach(e=>{e.hidden=!vide});document.querySelectorAll('#tab-courses').forEach(e=>{e.hidden=vide})});
-dash.draw('tit',el=>{const n=ok('mois','notes')&&dash.data('notes').data.find(r=>r.mois===cur().mois);el.textContent=n?n.titre:ok('mois')?nm(cur().mois):'—'});
-dash.draw('liste',el=>{const n=ok('mois','notes')&&dash.data('notes').data.find(r=>r.mois===cur().mois);d3.select(el).selectAll('li').data(n?n[el.dataset.k].split(' | '):['—']).join('li').text(t=>t)});
-const note=k=>el=>{const n=ok('mois','notes')&&dash.data('notes').data.find(r=>r.mois===cur().mois);el.textContent=n?n[k]:ok('mois','notes')?(k==='bilan'?'Pas de commentaire pour ce mois : les commentaires commencent en octobre 2026.':'—'):'—'};
+/* Résumé automatique d'un mois sans commentaire rédigé */
+const ACT={score:'Garder des horaires de coucher réguliers',heures:'Te coucher 30 minutes plus tôt',tardives:'Éviter les couchers après 1 h',agitees:'Repérer ce qui précède tes nuits agitées dans les Détails du soir',batterie:'Prévoir une soirée calme après les journées chargées',stress_jour:'Placer une pause de 5 minutes de respiration dans la journée',fc_repos:'Privilégier la récupération avant d’ajouter de l’intensité',pas:'Ajouter une marche de 20 minutes par jour',minutes_sem:'Répartir l’activité sur plusieurs jours de la semaine',sorties_sem:'Bloquer tes 3 créneaux de course à l’avance',km_sem:'Suivre les distances du programme, sans rattraper',faciles:'Courir tes footings sous 150 bpm'};
+const noteDe=()=>{const m=cur().mois,n=ok('mois','notes')&&dash.data('notes').data.find(r=>r.mois===m);if(n||!ok('mois','objectifs'))return n;const c=cur(),v=(x,k)=>k==='h'?hm(x):k==='%'?nb(x)+' %':nb(x,k==='1'?1:0),O=dash.data('objectifs').data.filter(o=>c[o.cle]!=null),a=k=>k==='h'?60:k==='1'?10:1,bon=o=>{const x=Math.round(c[o.cle]*a(o.format))/a(o.format);return o.sens==='min'?x>=o.cible:x<=o.cible},t=o=>`${o.nom} : ${v(c[o.cle],o.format)}, pour un objectif de ${v(o.cible,o.format)}`,oui=O.filter(bon),non=O.filter(o=>!bon(o));if(!O.length)return null;
+  return {mois:m,titre:nm(m).replace(/^./,x=>x.toUpperCase())+' en bref',bilan:`Résumé automatique : ${oui.length} objectif${oui.length>1?'s':''} atteint${oui.length>1?'s':''} sur ${O.length}.${c.heures!=null?' Tu as dormi '+hm(c.heures)+' par nuit en moyenne.':''}${c.km?' Tu as couru '+nb(c.km)+' km.':''}`,bien:oui.slice(0,4).map(t).join(' | ')||'Pas encore d’objectif atteint',mal:non.slice(0,4).map(t).join(' | ')||'Aucun objectif manqué',actions:non.slice(0,3).map(o=>ACT[o.cle]).filter(Boolean).join(' | ')||'Continuer sur ce rythme',suivi:''}};
+dash.draw('tit',el=>{const n=ok('mois')&&noteDe();el.textContent=n?n.titre:ok('mois')?nm(cur().mois):'—'});
+dash.draw('liste',el=>{const n=ok('mois')&&noteDe();d3.select(el).selectAll('li').data(n?n[el.dataset.k].split(' | '):['—']).join('li').text(t=>t)});
+const note=k=>el=>{const n=ok('mois')&&noteDe();el.textContent=n?n[k]:ok('mois','notes')?(k==='bilan'?'Pas de commentaire pour ce mois : les commentaires commencent en octobre 2026.':'—'):'—'};
 dash.draw('bil',note('bilan'));
 dash.draw('couv',el=>{if(!ok('mois')){el.textContent='—';return}const c=cur(),j=+c.jusquau.slice(8);el.textContent=`${c.nuits} nuits enregistrées et ${c.jours_portes} journées bien mesurées sur ${j} jours`+(j<new Date(Date.UTC(+c.mois.slice(0,4),+c.mois.slice(5),0)).getUTCDate()?', mois incomplet.':'.')});
 const lignes=(el,R,cols,cle)=>d3.select(el).selectAll('tr').data(R,r=>r[cle]).join('tr').attr('data-key',r=>r[cle]).each(function(r){d3.select(this).selectAll('td').data(cols).join('td').attr('class',k=>k==='moyenne'||k==='precedent'||k==='dplus'?'m12':k==='valeur'?'v':k==='etat'?(r.etat==='Atteint'?'ok':r.etat==='À améliorer'?'ko':'na'):null).text(k=>k==='date'?jr(r.date)+(cur().mois===r.date.slice(0,7)?'':' '+r.date.slice(0,4)):r[k])});
@@ -138,7 +142,7 @@ dash.draw('tuiles',el=>{const g=dash.data('mouvements'),R=g.status==='ok'?g.data
   const D=d3.select(el).selectAll('div').data(R,r=>r.indicateur).join(e=>{const d=e.append('div');d.append('span').attr('class','n');const t=d.append('strong');t.append('small');t.append('i').style('font-style','normal');d.append('span').attr('class','v');return d}).order();
   D.select('.n').text(r=>r.indicateur);D.select('small').text(r=>r.avant+' → ');D.select('i').text(r=>r.apres);D.select('span:last-child').attr('class',r=>r.force>0?'ok':'ko').text(r=>r.force>0?'En progrès':'En recul')});
 dash.draw('msuiv',el=>{el.textContent=ok('mois')?MO[+cur().mois.slice(5)%12]:'—'});
-dash.draw('suivi',el=>{const n=ok('mois','notes')&&dash.data('notes').data.find(r=>r.mois===cur().mois),R=n&&n.suivi?n.suivi.split(' | ').map(t=>t.split(' :: ')):[];
+dash.draw('suivi',el=>{const n=ok('mois')&&noteDe(),R=n&&n.suivi?n.suivi.split(' | ').map(t=>t.split(' :: ')):[];
   const L=d3.select(el).selectAll('li').data(R.length?R:[['','','Pas d’action à suivre pour ce mois.']]).join('li');L.selectAll('*').remove();L.text('');L.filter(r=>r[0]).append('span').text(r=>r[0]+' : ');L.filter(r=>r[0]).append('em').attr('class',r=>r[1]==='Tenu'?'ok':r[1]==='Non tenu'?'ko':'').text(r=>r[1]);L.append('span').text(r=>(r[0]?', ':'')+r[2]+(r[0]?'.':''))});
 dash.calc('avance',{inputs:['plan','courses','mois','controle'],title:'Avancement NTMF du mois',description:'Séances du programme prévues dans le mois affiché, jusqu’à la dernière date exportée. Verdict selon les kilomètres : 85 % et plus, dans les temps ; plus de 110 %, en avance.',fn:(plan,courses,mois,controle)=>{
   const L=mois.filter(m=>m.nuits||m.jours_portes||m.sorties);if(!L.length)return [];const c=L.find(m=>m.mois===dash.params().mois)||L[L.length-1],n=(v,k)=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:k});
@@ -164,7 +168,7 @@ async function coche(id,fait){let bon=true;try{await fiche('seances',id).set({fa
 const faites=()=>{const c=dash.data('coches');return new Set((c.status==='ok'?c.data:[]).filter(r=>r.fait===true||r.fait==='true').map(r=>r.id))};
 function lignesSea(D,f,F){
   const L=D.selectAll('label').data(f,p=>p.id).join(e=>{const l=e.append('label').attr('class','sea');l.append('input').attr('type','checkbox').on('change',(ev,p)=>coche(p.id,ev.target.checked));const t=l.append('span');t.append('b');t.append('small');l.append('span').attr('class','k');return l});
-  L.select('input').property('checked',p=>F.has(p.id));L.select('b').text(p=>`${p.titre} · ${p.bpm}`);L.select('small').text(p=>`${p.quand}, ${jr(p.date)} : ${p.detail}`);L.select('.k').text(p=>`${nb(p.km)} km${p.dplus?' · '+nb(p.dplus)+' m D+':''}`);
+  L.select('input').property('checked',p=>F.has(p.id));L.select('b').text(p=>p.titre+(p.bpm?' · '+p.bpm:''));L.select('small').text(p=>`${p.quand}, ${jr(p.date)} : ${p.detail}`);L.select('.k').text(p=>!p.km?'':`${nb(p.km)} km${p.dplus?' · '+nb(p.dplus)+' m D+':''}`);
 }
 dash.draw('seances',el=>{
   if(!ok('plan')){el.replaceChildren('—');return}
@@ -183,8 +187,8 @@ const JS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],ec=
 dash.draw('pquand',el=>{if(!ok('plan')){el.textContent='—';return}const p=proch();if(!p){el.textContent='Programme terminé';return}const n=ec(p.date);el.textContent=(n===0?'aujourd’hui':n===1?'demain':JS[JD(p.date).getUTCDay()]+' '+jr(p.date)).replace(/^./,c=>c.toUpperCase())});
 dash.draw('ptype',el=>{const p=ok('plan')&&proch();el.textContent=p?`${p.titre}, ${p.bpm}${p.dplus?', '+nb(p.dplus)+' m de montée':''}`:'—'});
 const allure=p=>p.titre.replace(/^NTMF : 42 km /,'').replace(/^\d+ km (à|dont) /,'').replace(/ à 165-175 bpm$/,'').replace(/^./,c=>c.toUpperCase());
-dash.draw('pdetail',el=>{const p=ok('plan')&&proch();el.textContent=p?`${allure(p)} · ${p.bpm}${p.dplus?' · '+nb(p.dplus)+' m D+':''}`:'Bravo pour ta préparation.'});
-dash.draw('pkm',el=>{const p=ok('plan')&&proch();el.textContent=p?nb(p.km)+' km':''});
+dash.draw('pdetail',el=>{const p=ok('plan')&&proch();el.textContent=p?allure(p)+(p.bpm?' · '+p.bpm:'')+`${p.dplus?' · '+nb(p.dplus)+' m D+':''}`:'Bravo pour ta préparation.'});
+dash.draw('pkm',el=>{const p=ok('plan')&&proch();el.textContent=p&&p.km?nb(p.km)+' km':''});
 dash.draw('semtitre',el=>{if(!ok('plan')){el.textContent='—';return}const n=semC(),P=dash.data('plan').data.filter(p=>p.sem===n);el.textContent=`Semaine ${n} : ${nb(d3.sum(P,p=>p.km))} km, du ${jr(P[0].debut)} au ${jr(plus(P[0].debut,6))}`});
 dash.draw('semseances',el=>{if(!ok('plan')){el.replaceChildren('—');return}if(!el.querySelector('label'))el.replaceChildren();const n=semC();lignesSea(d3.select(el),()=>dash.data('plan').data.filter(p=>p.sem===n),faites())});
 /* Journal */
@@ -217,7 +221,7 @@ dash.calc('ressenti',{inputs:['journal','jours'],title:'Tension notée et stress
   const N=new Map(jours.map(j=>[j.date,j.stress_jour]));return [['1 ou 2',1,2],['3',3,3],['4 ou 5',4,5]].map(([n,a,b])=>{const L=journal.filter(r=>r.tension>=a&&r.tension<=b).map(r=>N.get(r.id)).filter(v=>v!=null);return {tension:n,jours:String(L.length),stress:L.length>=3?String(Math.round(L.reduce((x,y)=>x+y,0)/L.length)):'—'}})}});
 dash.draw('ressenti',el=>{const g=dash.data('ressenti');lignes(el,g.status==='ok'?g.data:[],['tension','jours','stress'],'tension')});
 dash.onData(()=>{const g=dash.data('journal'),J=auj(),d0=plus(J,-7),L=(g.status==='ok'?g.data:[]).filter(r=>r.id>=d0&&r.id<=J&&r.zone&&r.intensite).sort((a,b)=>a.id<b.id?-1:1),Z=new Map();L.forEach(r=>Z.set(r.zone,[...(Z.get(r.zone)||[]),r.intensite]));
-  const al=[...Z.values()].some(v=>v[v.length-1]>=4||v[v.length-1]-Math.min(...v)>=2);document.querySelectorAll('#alerte-douleur').forEach(e=>{e.hidden=!al})});
+  const al=[...Z.values()].some(v=>v[v.length-1]>=4||v[v.length-1]-Math.min(...v)>=2);douleurVive=al;document.querySelectorAll('#alerte-douleur').forEach(e=>{e.hidden=!al})});
 /* Mes objectifs */
 let oTouche=false;
 document.querySelectorAll('.s [data-o]').forEach(e=>e.addEventListener('input',()=>{oTouche=true;montre()}));
@@ -271,7 +275,7 @@ dash.draw('pnuits',el=>cadre(el,['mois','jours','bornes'],230,'Heures de sommeil
   s.append('line').attr('x1',g).attr('x2',w).attr('y1',y(7)).attr('y2',y(7)).style('stroke','var(--color-fg)').attr('stroke-dasharray','4 4').style('pointer-events','none');
 }));
 dash.draw('pcourses',el=>{const g=dash.data('sorties'),R=g.status==='ok'?g.data:[];d3.select(el).selectAll('li').data(R.length?R.map(r=>`${jr(r.date)} : ${r.km} à ${r.allure}, ${r.fc}, ${r.sous150} du temps sous 150 bpm`):['Aucune course sur cette période.']).join('li').text(t=>t)});
-dash.draw('pjournal',el=>{const o=bo(),g=dash.data('journal'),R=o&&g.status==='ok'?carnet().filter(r=>r.id>=dec(o.du,-1)&&r.id<=o.au).sort((a,b)=>a.id<b.id?1:-1).slice(0,31):[];d3.select(el).selectAll('li').data(R.length?R.map(ligneJ):['Aucune soirée notée.']).join('li').text(t=>t)});
+dash.draw('pjournal',el=>{const o=bo(),g=dash.data('journal'),R=o&&g.status==='ok'&&!coffreFerme?carnet().filter(r=>r.id>=dec(o.du,-1)&&r.id<=o.au).sort((a,b)=>a.id<b.id?1:-1).slice(0,31):[];d3.select(el).selectAll('li').data(R.length?R.map(ligneJ):[coffreFerme?'Journal verrouillé.':'Aucune soirée notée.']).join('li').text(t=>t)});
 
 /* Soirée et nuit */
 dash.calc('soirs',{inputs:['jours','bornes'],title:'Nuits selon la soirée',description:'Nuits des 12 mois jusqu’à la période affichée, classées selon le stress moyen des 3 heures avant le coucher.',fn:(jours,bornes)=>{
