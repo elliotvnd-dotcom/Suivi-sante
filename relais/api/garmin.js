@@ -1,6 +1,6 @@
 /* Relais entre l'application et Garmin Connect. Il transmet la demande et la réponse, sans rien enregistrer ni écrire dans les journaux.
    La clé Garmin reste sur le téléphone : elle est jointe à chaque demande et n'est jamais conservée ici. */
-const GARMIN = 'https://personal.connectapi.garmin.com', APP = 'https://elliotvnd-dotcom.github.io';
+const GARMIN = 'https://personal.connectapi.garmin.com', APPS = ['https://elliotvnd-dotcom.github.io', 'https://relais-suivi-sante.vercel.app'];
 const JOUR = '\\d{4}-\\d{2}-\\d{2}', JETON = '/personalapitoken-service/personal-api/personal-api-key/token';
 const PERMIS = [
   `/sleep-service/sleep/dailySleepSummariesByDate\\?startDate=${JOUR}&endDate=${JOUR}`,
@@ -9,13 +9,13 @@ const PERMIS = [
   '/download-service/files/activity/\\d{1,20}',
   '/biometric-service/heartRateZones/v2',
 ].map(m => new RegExp(`^${m}$`));
-const entetes = { 'Access-Control-Allow-Origin': APP, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Expose-Headers': 'retry-after', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store', Vary: 'Origin' };
+const entetes = { 'Access-Control-Allow-Origin': APPS[0], 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Expose-Headers': 'retry-after', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store', Vary: 'Origin' };
 const refus = (statut, erreur) => Response.json({ erreur }, { status: statut, headers: entetes });
 
 export const OPTIONS = () => new Response(null, { status: 204, headers: entetes });
 export const GET = () => new Response('Relais en service.', { headers: { ...entetes, 'Content-Type': 'text/plain; charset=utf-8' } });
 export async function POST(demande) {
-  if (demande.headers.get('origin') !== APP) return refus(403, 'origine');
+  if (!APPS.includes(demande.headers.get('origin'))) return refus(403, 'origine');
   const cle = demande.headers.get('authorization') || '';
   let chemin; try { ({ chemin } = await demande.json()); } catch { return refus(400, 'demande'); }
   const jeton = chemin === JETON;
