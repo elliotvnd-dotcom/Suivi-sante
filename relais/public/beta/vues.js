@@ -3,7 +3,8 @@ const VUES={intime:'page',programme:'semaine'},DEPART={...VUES},TZONE={blocs:'se
 function vues(){const on=essentiel();document.querySelector('#programme>.t-zone').dataset.v=TZONE[document.documentElement.dataset.style]||'programme';
   for(const t in VUES){document.querySelectorAll(`#${t} [data-v]`).forEach(e=>e.classList.toggle('hors',on&&!e.dataset.v.split(' ').includes(VUES[t])));document.querySelectorAll(`[data-vers=${t}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.eV===VUES[t]))}
   if(on)iq('#e-g-objectif').open=true}
-function remiseV(t){if(DEPART[t]){VUES[t]=DEPART[t];vues()}}
+function remiseV(t){if(DEPART[t]){VUES[t]=t==='programme'&&!monBut().valide?'objectif':DEPART[t];vues()}}
+let premV=true;dash.onData(()=>{if(premV&&ok('plan')){premV=false;remiseV('programme')}});
 /* Affiche la partie qui contient un bloc */
 function vaVue(e){if(!essentiel())return;const x=e.closest('[data-v]'),t=x&&x.closest('#programme')?'programme':'intime';if(!x||x.dataset.v.split(' ').includes(VUES[t]))return;VUES[t]=x.dataset.v.split(' ')[0];vues();dash.redessine()}
 document.querySelectorAll('[data-vers]').forEach(b=>b.addEventListener('click',()=>{VUES[b.dataset.vers]=b.dataset.eV;vues();dash.redessine()}));
