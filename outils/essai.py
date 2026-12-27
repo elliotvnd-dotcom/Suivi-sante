@@ -12,7 +12,7 @@ def change(nom,*R):
     for a,b in R:
         assert h.count(a)==1,(nom,h.count(a),a);h=h.replace(a,b)
     p.write_text(h)
-change('index.html',('<html lang="fr"','<html lang="fr" data-defaut="essentiel"'),("base-uri 'none'","base-uri 'self'"),('<link rel="manifest"','<base href="/essai/"><link rel="manifest"'))
+change('index.html',('<html lang="fr"','<html lang="fr"'),("base-uri 'none'","base-uri 'self'"),('<link rel="manifest"','<base href="/essai/"><link rel="manifest"'))
 change('moteur.js',("indexedDB.open('suivi-sante',1)","indexedDB.open('suivi-sante-essai',1)"))
 sw=sortie/'sw.js';s=sw.read_text();s=s.replace("'suivi-","'essai-");sw.write_text(s);assert "VERSION='essai-" in s and "startsWith('essai-')" in s
 print('Version à partager construite depuis',ref)
