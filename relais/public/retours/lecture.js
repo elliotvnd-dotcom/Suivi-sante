@@ -1,0 +1,21 @@
+/* Lecture des retours : le code reste dans cet onglet, jusqu'à sa fermeture. */
+const $ = s => document.querySelector(s), NOM = { tous: 'Tous', bug: 'Problèmes', idee: 'Idées', coach: 'Séances', autre: 'Autres' }, UN = { bug: 'Problème', idee: 'Idée', coach: 'Séances', autre: 'Autre' };
+const range = v => { try { v === undefined ? 0 : v === null ? sessionStorage.removeItem('code') : sessionStorage.setItem('code', v); return sessionStorage.getItem('code') || ''; } catch { return v || ''; } };
+let code = range(), L = [], total = 0, filtre = 'tous';
+const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }, dit = (t, ko) => { $('#dit').textContent = t; $('#dit').className = ko ? 'ko' : ''; $('#dit').hidden = !t; };
+const quand = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), vus = () => L.filter(r => filtre === 'tous' || r.type === filtre);
+const ERR = { code: 'Ce code n’est pas le bon.', trop: 'Trop d’essais. Attends 15 minutes.', 'sans-code': 'Le code de lecture n’est pas encore créé dans Vercel (RETOURS_CODE, 12 caractères ou plus).', stockage: 'Le stockage n’est pas encore relié au projet Vercel, ou il est indisponible.' };
+async function demande(x) { let r; try { r = await fetch('/api/retours', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, ...x }) }); } catch { throw new Error('Connexion impossible. Réessaie.'); } const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(ERR[j.erreur] || 'La demande a échoué. Réessaie.'); e.code = j.erreur; throw e; } return j; }
+function montre() {
+  $('#code').hidden = true; $('#outils').hidden = false; $('#n').textContent = `${total} message${total > 1 ? 's' : ''}${total > L.length ? `, les ${L.length} plus récents affichés` : ''}`;
+  $('#filtres').replaceChildren(...Object.keys(NOM).map(k => { const n = k === 'tous' ? L.length : L.filter(r => r.type === k).length, b = el('button', `${NOM[k]} ${n}`); b.type = 'button'; b.setAttribute('aria-pressed', k === filtre); b.addEventListener('click', () => { filtre = k; montre(); }); return b; }));
+  $('#liste').replaceChildren(...vus().map(r => { const a = el('article'), t = el('div', null, 't'), z = el('div', null, 'a'), s = el('button', 'Supprimer'); t.append(el('b', UN[r.type] || 'Autre'), el('span', r.prenom || 'Sans prénom'), el('small', quand(r.date))); s.type = 'button'; let sur = false;
+    s.addEventListener('click', async () => { if (!sur) { sur = true; s.textContent = 'Supprimer pour de bon ?'; return; } s.disabled = true; try { await demande({ supprime: r.id }); L = L.filter(x => x !== r); total--; montre(); } catch (e) { s.disabled = false; dit(e.message, true); } });
+    z.append(s); a.append(t, el('p', r.texte), el('small', [r.version && 'Version ' + r.version, r.appareil].filter(Boolean).join(' · ')), z); return a; }));
+  if (!vus().length) $('#liste').append(el('p', 'Aucun message ici pour l’instant.'));
+}
+async function charge() { dit('Lecture…'); try { const r = await demande({}); L = r.retours; total = r.total; range(code); dit(r.illisibles ? `${r.illisibles} message(s) n’ont pas pu être lus. Actualise dans un instant.` : ''); montre(); } catch (e) { dit(e.message, true); if (e.code === 'code') { code = range(null) && ''; ferme(); dit(e.message, true); } } }
+function ferme() { code = ''; range(null); L = []; $('#code').hidden = false; $('#outils').hidden = true; $('#liste').replaceChildren(); $('#c').value = ''; dit(''); $('#n').textContent = 'Messages envoyés depuis Suivi santé'; }
+$('#code').addEventListener('submit', e => { e.preventDefault(); code = $('#c').value; charge(); }); $('#maj').addEventListener('click', charge); $('#sort').addEventListener('click', ferme);
+$('#copie').addEventListener('click', async () => { const t = vus().map(r => `[${UN[r.type] || 'Autre'}] ${r.prenom || 'Sans prénom'}, ${quand(r.date)} (${r.version || '?'}, ${r.appareil || '?'})\n${r.texte}`).join('\n\n'); try { await navigator.clipboard.writeText(t); dit(`${vus().length} message(s) copié(s).`); } catch { dit('La copie a échoué.', true); } });
+if (code) charge();
