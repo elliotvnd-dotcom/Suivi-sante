@@ -9,13 +9,14 @@ const STYLES=[
 const COULEURS=[['bleu','Bleu montagne','#12456B','#A9C3D6','#FF9675'],['foret','Vert forêt','#104E31','#ADC9B7','#F4BC55'],['lagon','Lagon','#004C4F','#A4C9CA','#FFB0A3'],['terre','Terracotta','#833B1D','#E2B6A8','#9CCBEA'],['prune','Prune','#5F2D52','#D3B5CB','#F9B872'],['ardoise','Ardoise','#3B424F','#BBC0C8','#CFE06A']];
 const styleA=()=>{const v=memoire.reglages.style||document.documentElement.dataset.defaut;return STYLES.some(s=>s.pret&&s.id===v)?v:'origine'},couleurA=()=>COULEURS.find(c=>c[0]===memoire.reglages.couleur)||COULEURS[0],essentiel=()=>document.documentElement.dataset.style!=='origine',nuitS=()=>['cockpit','blocs'].includes(styleA());
 /* Ouvre les volets qui contiennent un bloc avant d'y aller */
-const deplie=s=>{const e=iq(s);for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;return e};
+/* Va aussi dans la bonne partie de l'onglet */
+const deplie=s=>{const e=iq(s);vaVue(e);for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;return e};
 /* Déplacement des blocs : un repère garde la place d'origine, pour revenir exactement au style d'avant */
 const PLACES=[['#p-semaines','#programme>.t-zone','avant'],['#p-charge','#e-lignes','avant'],['#p-tout','#e-g-courses','avant'],['#c-race','#e-g-courses .dedans'],['#p-courses','#e-g-courses .dedans'],['#p-suite','#e-g-courses .dedans'],['#p-objectif','#e-g-objectif .dedans'],['#p-conseils','#e-g-conseils .dedans']],reperes=new Map();
 function placeE(oui){for(const [s,cible,ou] of PLACES){const e=iq(s);if(oui&&!reperes.has(s)){const r=document.createComment(s);e.before(r);reperes.set(s,r);ou?iq(cible).before(e):iq(cible).append(e)}}
   if(!oui)for(const [s] of [...PLACES].reverse()){const r=reperes.get(s);if(r){r.replaceWith(iq(s));reperes.delete(s)}}}
 function apparence(){const R=document.documentElement,s=styleA(),c=couleurA(),avant=R.dataset.style;R.dataset.couleur=c[0];R.dataset.style=s;
-  if(s!==avant){if((s==='origine')!==(avant==='origine'))placeE(s!=='origine');montreObj();vuesB();dash.redessine()}
+  if(s!==avant){if((s==='origine')!==(avant==='origine'))placeE(s!=='origine');montreObj();vuesB();vues();dash.redessine()}
   iq('#ap-style').textContent=s==='origine'?'Style d’origine':STYLES.find(x=>x.id===s).dit;iq('#ap-coul').textContent=c[1];iq('#ap-nuit').hidden=!nuitS();iq('#ap-nuit').previousElementSibling.hidden=nuitS();iq('#ap-origine').hidden=s==='origine'&&c===COULEURS[0];
   document.querySelectorAll('[data-style-choix]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.styleChoix===s));document.querySelectorAll('[data-couleur-choix]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.couleurChoix===c[0]))}
 for(const s of STYLES){const b=elt('button','vign');b.type='button';b.dataset.styleChoix=s.id;b.disabled=!s.pret;b.innerHTML=`<svg viewBox="0 0 96 112" aria-hidden="true">${s.v}</svg>`;b.append(elt('span','',s.nom));if(!s.pret)b.append(elt('small','','Bientôt'));b.addEventListener('click',()=>regle('style',s.id));iq('#ap-styles').append(b)}
@@ -26,7 +27,7 @@ iq('#ap-origine').addEventListener('click',async()=>{await regle('couleur','bleu
 const finP=()=>ok('plan')?dash.data('plan').data.at(-1):null;
 dash.draw('esous',el=>{const p=finP(),S=semA();el.textContent=!p||!['semaine','programme'].includes(onglet)?'':onglet==='programme'?`${nomC()}, ${kmP(principale().km)} km, le ${jr(p.date)}`:!S?nomC():S.avant?`${nomC()} : départ ${jourC(S.avant).toLowerCase()}`:`${nomC()}, semaine ${S[0].sem} sur ${p.sem}`});
 dash.draw('ejours',el=>{const p=finP(),n=p?ec(p.date):-1;el.textContent=n<0||!['semaine','programme'].includes(onglet)?'':n?`${n} j`:'Jour J';el.title=n>0?`${n} jours avant ${leC()}`:''});
-iq('#p-detail').addEventListener('click',()=>ouvre('programme',true));
+iq('#p-detail').addEventListener('click',()=>{const p=proch();ouvre('programme',true);if(p){pleinS.add(p.id);dash.draw('seances')}});
 /* Essentiel, accueil : habitudes et humeur en un geste */
 const COCHE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',rateA=r=>document.querySelectorAll('#semaine [data-erreur]').forEach(p=>{p.hidden=!r});
 dash.draw('ehab',el=>{const L=habA(),J=auj();iq('#e-hab-n').textContent=L.length?`${L.filter(h=>etat(h,J).fait).length} sur ${L.length}`:'En choisir';el.replaceChildren();
@@ -46,7 +47,7 @@ const toutesP=()=>etapes().filter(e=>e.date>=auj()).length+suite().filter(e=>e.d
 let vueB='resume';
 function vuesB(){const m=essentiel()&&(bo()?.vue||'mois')==='mois';document.querySelectorAll('[data-b]').forEach(e=>e.classList.toggle('hors',m&&e.dataset.b!==vueB));document.querySelectorAll('[data-e-vue]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.eVue===vueB))}
 document.querySelectorAll('[data-e-vue]').forEach(b=>b.addEventListener('click',()=>{vueB=b.dataset.eVue;vuesB();if(vueB!=='resume')document.querySelectorAll(`details[data-b=${vueB}]`).forEach(d=>{d.open=true});dash.redessine()}));
-dash.onData(vuesB);
+dash.onData(vuesB);iq('#e-detail').addEventListener('click',()=>{vueB='detail';vuesB();dash.redessine();scrollTo(0,0)});
 dash.draw('escores',el=>{const g=dash.data('domaines');el.replaceChildren();for(const r of g.status==='ok'?g.data:[]){const [a,b]=r.note.split('/').map(Number),d=elt('div',''),t=elt('div','tete'),j=elt('div','segm');t.append(elt('b','',r.domaine),elt('span','mu',b?`${a} sur ${b}${r.avant!=='—'?`, ${r.avant.replace('/',' sur ')} avant`:''}`:'Pas assez de données'));for(let i=0;i<(b||0);i++)j.append(elt('i',i<a?'on':''));d.append(t,j);el.append(d)}});
 /* Essentiel, courses : les distances d'abord, le reste à la demande */
 for(const [v,t] of [['','Tout'],['0-12','10 km'],['12-22','Semi'],['22-35','30 km'],['35-50','Marathon'],['50-999','Ultra']]){const b=elt('button','',t);b.type='button';b.dataset.puce=v;b.addEventListener('click',()=>{const s=iq('#f-dist');s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));puces()});iq('#e-puces').append(b)}
