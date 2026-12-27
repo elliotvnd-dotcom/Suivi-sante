@@ -25,7 +25,7 @@ const conseilS=c=>NIV[c?.niv]&&c.niv==='confirme'?'4':'3',motN=c=>(NIV[c.niv]||N
 /* Zones de cœur : les repères valent pour un cœur qui monte à 190. Ils sont décalés si tes propres mesures montrent autre chose. */
 let zT=[],zV=null;
 function coeur(){const K=ok('kilometres')?dash.data('kilometres').data:[],C=toutesC();if(zT[0]===K&&zT[1]===C)return zV;zT=[K,C];const d=plus(finD()||auj(),-730),M=new Map();for(const k of K)if(k.fc&&k.metres>=900&&k.id.slice(0,10)>=d)M.set(k.id,Math.max(M.get(k.id)||0,k.fc));
-  const T=[...M.values()].sort((a,b)=>b-a);if(T.length<10)return zV={r:1,n:T.length,max:null};const max=Math.round(T[2]+2),durs=C.filter(c=>c.date>=d&&c.fc>=max*.88&&c.km>=3).length,sur=max>=190||durs>=3,r=Math.abs(max/190-1)<=.015||!sur?1:Math.min(1.08,Math.max(.85,max/190));return zV={r,n:T.length,max,sur}}
+  const T=[...M.values()].sort((a,b)=>b-a);if(T.length<10)return zV={r:1,n:T.length,max:null};const F=appleS()?C.filter(c=>c.date>=d&&c.fcmax).map(c=>c.fcmax).sort((a,b)=>b-a):[],max=Math.round(F.length>=10?Math.max(F[2],T[2]+2):T[2]+2),durs=C.filter(c=>c.date>=d&&c.fc>=max*.88&&c.km>=3).length,sur=max>=190||durs>=3,r=Math.abs(max/190-1)<=.015||!sur?1:Math.min(1.08,Math.max(.85,max/190));return zV={r,n:T.length,max,sur}}
 const zB=v=>Math.round(v*coeur().r),zTx=(t,tous)=>t.replace(tous?/\b1[3-7]\d\b/g:/\b1[3-7]\d(?=(?:-1[3-7]\d)? bpm)/g,x=>zB(+x));
 const zP=P=>coeur().r===1?P:P.map(p=>({...p,bpm:zTx(p.bpm||'',true),detail:zTx(p.detail||'')}));
 
