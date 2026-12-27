@@ -3,3 +3,9 @@
 *.zip
 !relais/package.json
 !relais/vercel.json
+
+# Captures et données de test : jamais publiées
+/*.png
+*.zip
+acc.json
+mes-donnees*
