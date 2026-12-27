@@ -12,7 +12,7 @@ const nPret=async()=>{await poseNeuf();etatReglages();rendVerrou();ouvre('course
 async function lanceNeuf(){const F=iq('#n-form'),R=iq('#n-reprendre');F.hidden=true;R.hidden=true;nDit('Connexion à Garmin…');let ecran=null;try{ecran=await navigator.wakeLock?.request('screen')}catch{}
   await synchronise(false,true);ecran?.release?.();if(memoire.tables.mois){nDit('');await nPret()}else{nDit(G()?.erreur||'La lecture a échoué. Réessaie.',true);R.hidden=!G()?.cle;F.hidden=!!G()?.cle}}
 iq('#n-form').addEventListener('submit',async e=>{e.preventDefault();const k=iq('#n-cle').value.trim();if(!/^\S{8,4000}$/.test(k)){nDit('Colle la clé complète, sans espace.',true);return}
-  const b=e.submitter;b.disabled=true;nDit('Vérification de la clé…');memoire.reglages.garmin={cle:k};try{await jeton();iq('#n-cle').value='';await lanceNeuf()}catch(x){await regle('garmin',null);nDit(x.message,true)}b.disabled=false});
+  const b=e.submitter;b.disabled=true;nDit('Vérification de la clé…');memoire.reglages.garmin={cle:k,...dureeCle('#n-dur')};try{await jeton();iq('#n-cle').value='';await lanceNeuf()}catch(x){await regle('garmin',null);nDit(x.message,true)}b.disabled=false});
 iq('#n-reprendre').addEventListener('click',lanceNeuf);
 iq('#n-apple').addEventListener('click',()=>{iq('#n-ouvre').hidden=iq('#n-choisir').hidden=true;iq('#n-bloc').hidden=true;iq('#n-apple').hidden=true;iq('#n-ablo').hidden=false;iq('#n-ablo').scrollIntoView({block:'start',behavior:'smooth'})});
 iq('#n-choisir').addEventListener('click',()=>{iq('#n-ouvre').hidden=iq('#n-apple').hidden=true;iq('#n-bloc').hidden=false;iq('#n-bloc').scrollIntoView({block:'start',behavior:'smooth'})});
