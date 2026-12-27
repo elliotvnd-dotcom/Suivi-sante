@@ -1,7 +1,7 @@
 /* Connexion à Garmin avec ta clé personnelle : à l'ouverture, l'application demande les nouveautés et les ajoute à ce qu'elle a déjà.
    Elle essaie d'abord Garmin directement, puis le relais si le navigateur l'interdit. */
 const GARMIN_API='https://personal.connectapi.garmin.com',RELAIS='https://relais-suivi-sante.vercel.app/api/garmin',JETON='/personalapitoken-service/personal-api/personal-api-key/token';
-const G=()=>memoire.reglages.garmin||null,poseG=v=>regle('garmin',v&&{...G(),...v});let synchro=false;
+const G=()=>memoire.reglages.garmin||null,poseG=v=>regle('garmin',v&&{...G(),...v});let synchro=false,remplace=false;
 const attends=ms=>new Promise(r=>setTimeout(r,ms));
 async function appel(chemin,auth){
   const direct=()=>fetch(GARMIN_API+chemin,{method:chemin===JETON?'POST':'GET',credentials:'omit',headers:{Authorization:auth,Accept:chemin.startsWith('/download')?'application/x-zip-compressed':'*/*'}});
@@ -40,13 +40,13 @@ async function synchronise(auto,premier){
   finally{synchro=false;etatGarmin()}}
 const NOMSG={heures:'sommeil',coucher:'coucher',score:'score de sommeil',stress_nuit:'stress de la nuit',fc_nuit:'cœur la nuit',batterie:'Body Battery',stress_jour:'stress de jour',fc_repos:'cœur au repos',pas:'pas',minutes:'minutes intensives'};
 function etatGarmin(){const g=G(),h=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-  iq('#g-form').hidden=!!g?.cle;iq('#g-actions').hidden=!g?.cle;iq('#g-maj').disabled=synchro;
+  iq('#g-form').hidden=!!g?.cle&&!remplace;iq('#g-actions').hidden=!g?.cle;iq('#g-maj').disabled=synchro;
   iq('#g-etat').textContent=!g?.cle?'Avec ta clé Garmin, tes mesures arrivent toutes seules à l’ouverture de l’app.':g.dernier?'Connecté. Dernière mise à jour : '+h(g.dernier)+'.':'Connecté, première mise à jour en cours.';
   iq('#g-erreur').textContent=g?.erreur||'';iq('#g-erreur').hidden=!g?.erreur;
   const c=g?.controle,E=g?.ecartes||[];iq('#g-controle').hidden=!c;if(c)iq('#g-controle').textContent=`Contrôle sur ${c} jours déjà connus : `+(E.length?`ces mesures diffèrent trop de ton zip et ne sont pas utilisées : ${E.map(k=>NOMSG[k]).join(', ')}.`:'les mesures correspondent à ton zip.')}
 iq('#g-form').addEventListener('submit',async e=>{e.preventDefault();const k=iq('#g-cle').value.trim();if(!/^\S{8,4000}$/.test(k)){dit('Colle la clé complète, sans espace.',true);return}
-  const b=e.submitter;b.disabled=true;dit('Vérification de la clé…');memoire.reglages.garmin={cle:k};
-  try{await jeton();iq('#g-cle').value='';dit('Garmin est connecté. Première mise à jour en cours…');await synchronise();dit(G()?.erreur?'':'Tes mesures sont à jour.')}catch(x){await regle('garmin',null);dit(x.message,true)}b.disabled=false;etatGarmin()});
+  const b=e.submitter;b.disabled=true;dit('Vérification de la clé…');/* Une clé remplacée garde tout le reste, et l'ancienne revient si la nouvelle est refusée */const av=G();memoire.reglages.garmin={...(av||{}),cle:k,jeton:null,expire:0,erreur:null,finCle:null,...dureeCle('#g-dur')};
+  try{await jeton();iq('#g-cle').value='';iq('#g-dur').value='';remplace=false;await poseG({});dit(av?'Clé remplacée. Mise à jour en cours…':'Garmin est connecté. Première mise à jour en cours…');await synchronise();dit(G()?.erreur?'':'Tes mesures sont à jour.')}catch(x){await regle('garmin',av);dit(x.message+(av?' L’ancienne clé est gardée.':''),true)}b.disabled=false;etatGarmin()});
 iq('#g-maj').addEventListener('click',()=>synchronise());
 iq('#g-couper').addEventListener('click',async()=>{await regle('garmin',null);etatGarmin();dit('Déconnecté : la clé est effacée de ce téléphone. Tes mesures restent. Supprime aussi la clé dans Garmin Connect.')});
 document.addEventListener('reglages',etatGarmin);
