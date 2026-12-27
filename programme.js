@@ -15,7 +15,7 @@ const BLOCS={h445:{8:[2,15],10:[3,15],12:[3,20],13:[2,30]},h430:{8:[2,20],10:[3,
 const monBut=()=>({...prefs(choix()),...(memoire.perso['course/'+cleB()]||{})});
 /* Tolérance digestive : la dernière note depuis le début du programme fixe un plafond pour les sorties suivantes */
 const plafondV=()=>{const L=Object.entries(memoire.perso).filter(([k,v])=>k.startsWith('ventre/')&&k.slice(7)>=LUNDI&&v.g!=null&&v.etat).sort((a,b)=>a[0]<b[0]?-1:1),v=L.at(-1)?.[1];return !v?999:v.etat==='bien'?Math.max(20,v.g+10):v.etat==='gene'?Math.max(15,v.g):Math.max(15,v.g-15)};
-const planActif=()=>suitRetours(planBase());
+const planActif=()=>suitRetours(deplaceP(planBase()));
 let planT='',planV=null;function planBase(){const b=monBut(),pv=plafondV(),ch=choix(),E=etapesV(),c=JSON.stringify([b,ch,E,coeur().r,baseF(ch?ch.debut:LUNDI),volP(),!ch&&ampleN()])+pv;if(c===planT)return planV;planT=c;if(ch)return planV=zP(foster(superpose(genere(ch,b,pv),ch,E),ch.debut));const P=[],BB=butDe(b),cat=BB?.cat,pl=b.relief==='plat',am=ampleN(),x1=v=>am&&volP()==='plus'?Math.round(v*2.2)/2:v,LG=am?AMPLE.L:LONGUES,MD=am?AMPLE.M.map(x1):MARDI,JE=am?AMPLE.J.map(x1):JEUDI,ou=pl?'sur un pont, des escaliers ou un tapis incliné':'sur une côte régulière';
   const aise='Cours au cœur, pas à l’allure : au-dessus de 150 bpm, ralentis ou marche une minute.';
   for(let n=1;n<=16;n++){const debut=plus(LUNDI,7*(n-1)),i=n-1,base={sem:n,debut,phase:PHASES(n)},S=(k,j,quand,o)=>P.push({...base,id:`s${String(n).padStart(2,'0')}-${k}`,quand,date:plus(debut,j),dplus:0,...o}),facile=(km,plusT='')=>({type:'Footing facile',km,titre:`${kmP(km)} km en aisance`,bpm:'135-150 bpm',detail:aise+plusT});
