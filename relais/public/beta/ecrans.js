@@ -181,7 +181,7 @@ dash.draw('seances',el=>{
 });
 
 /* Cette semaine */
-const semC=()=>{const P=dash.data('plan').data,J=auj();return (P.find(p=>p.quand==='Dimanche'&&p.date>=J)||P[P.length-1]).sem};
+const semC=()=>{const P=dash.data('plan').data,J=auj();return (P.find(p=>plus(p.debut,6)>=J)||P[P.length-1]).sem};
 const proch=()=>{const P=dash.data('plan').data,J=auj(),F=faites();return P.find(p=>p.date>=J&&!F.has(p.id))};
 const JS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],ec=d=>Math.round((JD(d)-JD(auj()))/864e5);
 dash.draw('pquand',el=>{if(!ok('plan')){el.textContent='—';return}const p=proch();if(!p){el.textContent='Programme terminé';return}const n=ec(p.date);el.textContent=(n===0?'aujourd’hui':n===1?'demain':JS[JD(p.date).getUTCDay()]+' '+jr(p.date)).replace(/^./,c=>c.toUpperCase())});
