@@ -112,8 +112,13 @@ iq('#n-ok').addEventListener('click',()=>{const nom=iq('#n-nom').value.trim(),da
 
 /* Textes qui dépendent de la course préparée */
 dash.draw('cnom',el=>{el.textContent=leC()});
-dash.draw('crace',el=>{const c=choix(),a=elt('span','');a.append(elt('small','','Course principale'),elt('b','',c?`${c.nom}, ${kmP(c.km)} km`:'NTMF, 42 km'),elt('span','mu',dateC(c?c.date:'2027-04-18')));el.replaceChildren(a,elt('strong','','Changer'))});
-iq('#c-race').addEventListener('click',()=>{ouvre('courses',true);montreV('venir')});
+dash.draw('crace',el=>{const c=choix(),a=elt('span','');a.append(elt('small','','Course principale'),elt('b','',c?`${c.nom}, ${kmP(c.km)} km`:'NTMF, 42 km'),elt('span','mu',dateC(c?c.date:'2027-04-18')));{const b=monBut(),B=butDe(b);a.append(elt('span',B?'obj':'obj ko',B?`Objectif : ${B.nom.replace(/^./,x=>x.toLowerCase())}${b.seances?`, ${String(b.seances).replace('3+','3 ou 4')} courses par semaine`:''}`:'Objectif à choisir'))}el.replaceChildren(a,elt('strong','chev',''))});
+/* L'objectif se range sous la course : ouvert tant qu'il n'est pas choisi, il se referme quand on quitte l'onglet, et s'ouvre en touchant la course */
+function montreObj(o){const p=iq('#p-objectif');if(o!==undefined)objOuvert=o;if(o===null&&essentiel()&&monBut().but)iq('#e-g-objectif').open=false;const v=essentiel()||(objOuvert??!monBut().but),change=p.hidden===v;p.hidden=!v;iq('#c-race').setAttribute('aria-expanded',v);if(change)dash.redessine()}
+dash.onData(()=>montreObj());
+iq('#c-race').addEventListener('click',()=>{if(essentiel()){deplie('#objectif').scrollIntoView({block:'start',behavior:'smooth'});dash.redessine()}else montreObj(iq('#p-objectif').hidden)});
+iq('#c-ferme').addEventListener('click',()=>{montreObj(false);iq('#c-race').focus();iq('#c-race').scrollIntoView({block:'nearest'})});
+iq('#c-change').addEventListener('click',()=>{ouvre('courses',true);montreV('venir')});
 dash.draw('renfofin',el=>{el.textContent=jourC(plus(lundiD(choix()?.date||'2027-04-18'),-5)).toLowerCase()});
 dash.onData(()=>{iq('[data-draw=nsem]').textContent=d3.sum(chaineV(),c=>c.n)});
 dash.draw('r-gen',el=>{const c=choix();el.replaceChildren();if(!c)return;const B=butDe(monBut()),d=B?.min&&devancesG(c.id+'/'+c.km,B.min);if(B?.min){const g=elt('div','cg deux');for(const [t,v] of [['Allure moyenne',al(B.min/c.km)+' /km'],['Coureurs devancés',d||'Pas de donnée']]){const x=elt('div','');x.append(elt('small','',t),elt('b','',v));g.append(x)}el.append(g)}tempsDe(el,c.id+'/'+c.km)});
