@@ -5,14 +5,14 @@ const dit=(t,p)=>self.postMessage({etape:t,part:p});
 /* --- Lecture d'un zip, morceau par morceau --- */
 async function zip(b){
   const fin=new DataView(await b.slice(Math.max(0,b.size-65557)).arrayBuffer());let e=-1;for(let i=fin.byteLength-22;i>=0;i--)if(fin.getUint32(i,true)===0x06054b50){e=i;break}
-  if(e<0)throw new Error('Ce fichier n’est pas un zip lisible. Télécharge-le de nouveau depuis Garmin.');
+  if(e<0)throw new Error('Ce fichier n’est pas un zip lisible. Refais l’export, puis réessaie.');
   let n=fin.getUint16(e+10,true),t=fin.getUint32(e+12,true),o=fin.getUint32(e+16,true);
   if(o===0xffffffff||n===0xffff||t===0xffffffff){const l=e-20;if(l<0||fin.getUint32(l,true)!==0x07064b50)throw new Error('Ce zip est incomplet.');const p=Number(fin.getBigUint64(l+8,true)),d=new DataView(await b.slice(p,p+56).arrayBuffer());n=Number(d.getBigUint64(32,true));t=Number(d.getBigUint64(40,true));o=Number(d.getBigUint64(48,true))}
   const c=new DataView(await b.slice(o,o+t).arrayBuffer()),L=[];let i=0;
   for(let k=0;k<n&&i+46<=c.byteLength;k++){if(c.getUint32(i,true)!==0x02014b50)break;const m=c.getUint16(i+10,true),nl=c.getUint16(i+28,true),xl=c.getUint16(i+30,true),cl=c.getUint16(i+32,true);let s=c.getUint32(i+20,true),u=c.getUint32(i+24,true),p=c.getUint32(i+42,true);
     const nom=texteU.decode(new Uint8Array(c.buffer,i+46,nl));let x=i+46+nl;const xf=x+xl;
     while(x+4<=xf){const id=c.getUint16(x,true),w=c.getUint16(x+2,true);if(id===1){let y=x+4;if(u===0xffffffff){u=Number(c.getBigUint64(y,true));y+=8}if(s===0xffffffff){s=Number(c.getBigUint64(y,true));y+=8}if(p===0xffffffff)p=Number(c.getBigUint64(y,true))}x+=4+w}
-    L.push({nom,m,s,p,b});i+=46+nl+xl+cl}
+    L.push({nom,m,s,u,p,b});i+=46+nl+xl+cl}
   return L}
 async function contenu(f){const h=new DataView(await f.b.slice(f.p,f.p+30).arrayBuffer()),d=f.p+30+h.getUint16(26,true)+h.getUint16(28,true),z=f.b.slice(d,d+f.s);
   if(f.m===0)return z;if(f.m!==8)throw new Error('Compression inconnue dans ce zip.');return new Response(z.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}
@@ -51,7 +51,9 @@ function moisDe(m,fin,T2,C){const mois=[];
     m=new Date(Date.UTC(a,k,1)).toISOString().slice(0,7)}
   return mois}
 async function calcule(fichier){
-  dit('Ouverture du zip…',0);const Z=(await zip(fichier)).sort((a,b)=>a.nom<b.nom?-1:1),lire=async m=>{const R=[];for(const f of Z)if(m.test(f.nom))R.push(JSON.parse(await (await contenu(f)).text()));return R};
+  dit('Ouverture du fichier…',0);const debut=new Uint8Array(await fichier.slice(0,2).arrayBuffer());if(debut[0]!==80||debut[1]!==75){importScripts('apple.js');return calculeApple(null,fichier)}
+  const Z=(await zip(fichier)).sort((a,b)=>a.nom<b.nom?-1:1),lire=async m=>{const R=[];for(const f of Z)if(m.test(f.nom))R.push(JSON.parse(await (await contenu(f)).text()));return R};
+  if(Z.some(f=>/apple_health|workout-routes\//i.test(f.nom))||Z.some(f=>/^[^/]*\/?export\w*\.xml$/i.test(f.nom))){importScripts('apple.js');return calculeApple(Z)}
   const U=await lire(/\/UDSFile_.*\.json$/),SO=await lire(/_sleepData\.json$/),AC=await lire(/summarizedActivities\.json$/),brutsZ=Z.filter(f=>/\/UploadedFiles.*\.zip$/.test(f.nom));
   if(!U.length||!SO.length)throw new Error('Je ne trouve pas tes journées et tes nuits dans ce zip. Il faut l’export complet du compte Garmin, pas une seule activité.');
   const J=new Map();
