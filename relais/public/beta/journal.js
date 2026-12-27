@@ -62,7 +62,7 @@ dash.calc('humeur',{inputs:['intime','jours'],fn:(P,J)=>{const M=new Map(J.map(j
   return [{notees:N.length,mesurees:N.filter(p=>{const j=M.get(p.id);return j&&(j.heures!=null||j.stress_jour!=null)}).length,lignes:L}]}});
 dash.draw('humeur',el=>{const g=dash.data('humeur');if(g.status!=='ok'){el.textContent='—';return}const {notees,mesurees,lignes:L}=g.data[0];el.replaceChildren();
   if(!L.length){const p=elt('p','',mesurees<MINI?`${mesurees} journée${mesurees>1?'s':''} sur ${MINI} pour lancer la comparaison.`:'Il faut au moins 4 journées notées 4 ou 5, et 4 notées de 1 à 3.'),b=elt('div','jauge'),i=elt('i');i.style.width=Math.min(100,100*mesurees/MINI)+'%';b.append(i);el.append(p,b);
-    if(notees>mesurees)el.append(elt('p','mu',`${notees-mesurees} journée${notees-mesurees>1?'s':''} notée${notees-mesurees>1?'s':''} en attente de tes mesures Garmin : elles compteront après ton prochain import.`));return}
+    if(notees>mesurees)el.append(elt('p','mu',`${notees-mesurees} journée${notees-mesurees>1?'s':''} notée${notees-mesurees>1?'s':''} en attente de tes mesures : elles compteront après ton prochain import.`));return}
   const F=L.filter(l=>l.force!=='Aucun').sort((a,b)=>b.z-a.z);
   el.append(elt('p','',F.length?(F[0].apres?`Après tes journées les mieux notées, ${F[0].phrase}.`:`Tu notes mieux tes journées quand ${F[0].phrase}.`)+(F[0].force==='Possible'?' À confirmer avec plus de journées.':''):'Pour l’instant, aucun lien clair entre tes notes et tes mesures.'));
   const w=elt('div','wrap'),t=elt('table'),h=t.createTHead().insertRow();['Moyenne','Notes 4-5','Notes 1-3','Lien'].forEach(x=>h.append(elt('th','',x)));const c=t.createTBody();let q0='';
