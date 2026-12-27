@@ -286,3 +286,4 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:16px/1.5 var
 /* Selon l'origine des mesures : Garmin ou Apple Santé */
 :root[data-source=apple] .g-seul,:root:not([data-source=apple]) .a-seul{display:none!important}#n-ablo ol,.bloc .a-seul ol{margin:0 0 10px;padding-left:22px}#n-apple{margin-top:10px}
 .fichier[hidden]{display:none}#n-ablo{display:grid;gap:14px;justify-items:start}#n-ablo[hidden]{display:none}#n-ablo ol{display:grid;gap:8px;margin:0}
+.alerte-src{display:grid;gap:10px;width:100%;border-left:5px solid var(--corail);background:var(--color-bg);border-radius:12px;padding:14px}.alerte-src[hidden]{display:none}.alerte-src p{margin:0}.bloc details ol{display:grid;gap:6px;margin:8px 0 12px;padding-left:22px}
