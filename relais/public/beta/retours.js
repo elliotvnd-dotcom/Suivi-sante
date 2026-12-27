@@ -40,6 +40,14 @@ function suitRetours(P){const q=Object.keys(memoire.perso).filter(x=>x.startsWit
     const mal=V.some(e=>e.repos&&e.date<p.date&&p.date<=plus(e.date,7));if(sage&&p.bloc)q={...q,bloc:false,titre:`${kmP(p.km)} km en aisance`,bpm:zTx('135-150 bpm'),detail:'Même distance, sans bloc à effort de course.'};
     const f=p.type==='Sortie longue'?(k>1?1+(k-1)/2:k):INT.includes(q.type)&&k>1?1+(k-1)/2:k;if(mal&&p.type==='Sortie longue')k=Math.min(k,1);let km=Math.max(Math.min(4,p.km),DEMI(p.km*f*(mal&&p.type==='Sortie longue'?.75:1)));if(k>1)km=p.type==='Sortie longue'?Math.min(km,Math.max(longue,Math.min(30,longue*1.08))):Math.min(km,Math.max(p.km,16));km=DEMI(km);
     if(km===p.km&&q.type===p.type&&q.bloc===p.bloc)return p;if(km!==p.km)q=retitre(q,km);q.r=cibleF(q);q.charge=prevuF(q,al);q.retour=km===p.km?'Allégée après tes retours':`${kmP(km)} km au lieu de ${kmP(p.km)}, après tes retours`;return q})}
+/* Aucune sortie longue à plus de 10 % au-dessus de la plus longue course des 30 jours précédents (Frandsen 2025), sans exception, même pour qui a déjà couru plus dans l'année.
+   Après la dernière mesure reçue, une séance prévue compte comme faite. Les kilomètres retirés vont dans les footings de la même semaine, 2 km de plus au maximum chacun. */
+let dixT=[],dixV=null;
+function dixF(P){const C=toutesC(),k=Object.keys(memoire.perso).filter(x=>x.startsWith('seances/')&&memoire.perso[x].fait).join();if(dixT[0]===P&&dixT[1]===C&&dixT[2]===k)return dixV;dixT=[P,C,k];if(!C.length||!P.length)return dixV=P;const f=finD(),al=baseF(P[0].debut).al,Q=[...P],pose=(i,o)=>{const q=retitre({...Q[i],...o},o.km);q.r=cibleF(q);q.charge=prevuF(q,al);Q[i]=q};let n=0;
+  P.forEach((p,i)=>{if(p.type!=='Sortie longue'||!p.km)return;const d=plus(p.date,-30),ref=Math.max(6,...C.filter(c=>c.date>=d&&c.date<p.date).map(c=>c.km),...Q.filter(x=>x.km&&!x.facultatif&&x.date>=d&&x.date<p.date&&(x.date>f||memoire.perso['seances/'+x.id]?.fait)).map(x=>x.km)),max=Math.floor(ref*2.2+1e-6)/2;if(p.km<=max)return;n++;
+    let r=p.km-max;pose(i,{km:max,dplus:Math.round(p.dplus*max/p.km/10)*10,limite:p.km});if(/Affûtage|Course/.test(p.phase)||P.some(x=>x.debut===p.debut&&(x.retour||x.type==='Course')))return;
+    const L=P.map((x,j)=>j).filter(j=>P[j].debut===p.debut&&P[j].type==='Footing facile'&&!P[j].facultatif);while(r>=.5){const j=L.filter(j=>Q[j].km+.5<=Math.min(max-1,P[j].km+2)).sort((a,b)=>Q[a].km-Q[b].km)[0];if(j==null)break;pose(j,{km:Q[j].km+.5,allonge:Q[j].km+.5-P[j].km});r-=.5}});
+  return dixV=n?Q:P}
 /* Où en est la lecture, en une phrase */
 const PHR={facile:'plus facile que prévu',dur:'plus dur que prévu',ok:'conforme à la séance',coeur:'facile, mais avec un cœur trop haut',douleur:'une douleur',malade:'une maladie'};
 function suiteR(){const L=rL,e=L.R.at(-1);if(!e)return '';const a=L.E.find(x=>x.id===e.id);if(a)return a.non?'Changement annulé par toi.':`Programme adapté : ${a.fait}.`;
