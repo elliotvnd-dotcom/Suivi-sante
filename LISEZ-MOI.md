@@ -8,5 +8,6 @@ Application web installable (PWA) : sommeil, course, habitudes et programme NTMF
 - `activites.js` : activités ponctuelles (pompes, gainage, vélo…) et leur effet sur la charge, le renforcement et les courses.
 - `nouveautes.js` : numéro de version lisible et liste des nouveautés, montrée une fois après une mise à jour. À chaque publication, ajouter une entrée en haut de la liste.
 - `agenda.js` : ajout d'une séance à Google Agenda (lien déjà rempli) ou à un autre agenda (fichier `.ics`). Aucun accès à l'agenda.
-- `catalogue.js` : courses de la liste. Une course ajoutée lors d'une mise à jour porte sa date d'ajout en dernier champ : pastille « Nouveau » pendant 30 jours, filtre et ligne en haut de Courses. Mettre la même date dans `courses` de l'entrée de `nouveautes.js` pour l'annoncer.
+- `catalogue.js` : courses des Hauts-de-France, régions et départements. `bretagne.js` : courses de Bretagne. Après chaque vérification, changer la date `verifie` de la région. Pour ajouter une région : un fichier comme `bretagne.js` (à charger avant `catalogue.js`), une ligne dans `REGIONS`, sa carte dans `carte.js`.
+- Lignes des courses : Une course ajoutée lors d'une mise à jour porte sa date d'ajout en dernier champ : pastille « Nouveau » pendant 30 jours, filtre et ligne en haut de Courses. Mettre la même date dans `courses` de l'entrée de `nouveautes.js` pour l'annoncer.
 - À chaque modification, changer `VERSION` dans `sw.js` : l'application se met alors à jour seule à l'ouverture suivante avec internet.
