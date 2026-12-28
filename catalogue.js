@@ -1,5 +1,5 @@
 /* Catalogue des courses 2027 des Hauts-de-France. Relevé le 26 décembre 2026 auprès des organisateurs, des plateformes d'inscription et de calendriers publics.
-   Une ligne : date | statut (c confirmée, a annoncée, e estimée ou sources en désaccord) | nom | ville | département | type (T trail, R route, U urbain) | formats km:D+@prix | prix de l'événement | lien | résumé
+   Une ligne : date | statut (c confirmée, a annoncée, e estimée ou sources en désaccord) | nom | ville | département | type (T trail, R route, U urbain) | formats km:D+@prix | prix de l'événement | lien | résumé | ajoutée le (AAAA-MM-JJ, seulement pour une course ajoutée lors d'une mise à jour : elle porte « Nouveau » pendant 30 jours)
    Liens abrégés : a: inscription Adeorun, r: fiche RunRun, l: fiche lille.run, v: fiche running.life, m: fiche Miles Republic */
 const VERIFIE='26 décembre 2026',CATALOGUE=`
 2027-01-09|c|Cross Detox|Le Portel|62|T|3,5,10|8 à 11 €|a:cross-detox
@@ -288,7 +288,7 @@ const DEPS={'59':'Nord','62':'Pas-de-Calais','80':'Somme','60':'Oise','02':'Aisn
 const LIENS={a:s=>[`https://${s}.adeorun.com/`,'Inscription en ligne'],r:s=>['https://runrun.fr/runs/'+s,'Fiche de la course sur RunRun'],l:s=>['https://lille.run/courses/'+s,'Fiche de la course sur lille.run'],v:s=>['https://running.life/fr/evenement/'+s,'Fiche de la course sur running.life'],m:s=>['https://fr.milesrepublic.com/event/'+s,'Fiche et inscription sur Miles Republic']};
 const lienDe=l=>{if(!l)return null;const m=l.match(/^([arlvm]):(.+)$/);return m?LIENS[m[1]](m[2]):[l,/challenge-nord-evasion/.test(l)?'Calendrier du Challenge Nord Évasion':/biloutetrail|runrun/.test(l)?'Fiche de la course':/adeorun|njuko|milesrepublic/.test(l)?'Inscription en ligne':'Site officiel']};
 const sansA=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').toLowerCase(),slugC=s=>sansA(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const RACES=CATALOGUE.trim().split('\n').map(l=>{const [date,statut,nom,ville,dep,type,F,prix,lien,resume]=l.split('|');return {id:slugC(nom+' '+ville),date,statut,nom,ville,dep,type,prix,lien:lienDe(lien),resume,formats:F?F.split(',').map(f=>{const [,km,d,,p]=f.match(/^([\d.]+)(?::(\d+))?(@([\d.]+))?$/);return {km:+km,dplus:d?+d:null,prix:p?+p:null}}):[]}});
+const RACES=CATALOGUE.trim().split('\n').map(l=>{const [date,statut,nom,ville,dep,type,F,prix,lien,resume,ajout]=l.split('|');return {id:slugC(nom+' '+ville),ajout:ajout?.trim()||'',date,statut,nom,ville,dep,type,prix,lien:lienDe(lien),resume,formats:F?F.split(',').map(f=>{const [,km,d,,p]=f.match(/^([\d.]+)(?::(\d+))?(@([\d.]+))?$/);return {km:+km,dplus:d?+d:null,prix:p?+p:null}}):[]}});
 const ID_NTMF='nord-trail-monts-de-flandres-ntmf-saint-jans-cappel';
 /* Temps d'arrivée publiés, par course et format. p : [part des arrivants en %, temps]. Rien n'est estimé : une case vide veut dire qu'aucun chiffre fiable n'a été trouvé. */
 const TEMPS={
