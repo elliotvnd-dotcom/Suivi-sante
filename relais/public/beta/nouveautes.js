@@ -1,22 +1,22 @@
 /* Nouveautés : ce qui a changé, montré une seule fois après une mise à jour, puis gardé dans Réglages.
-   À chaque publication : ajouter une entrée EN HAUT de la liste (numéro, date, 2 à 4 lignes courtes, en mots simples), puis changer VERSION dans sw.js.
+   À chaque publication : ajouter une entrée EN HAUT de la liste (numéro, date, 2 à 4 lignes courtes, en mots simples ; « Accroche.|suite » met l'accroche en gras ; t : titre, i : phrase d'introduction, facultatifs), puis changer VERSION dans sw.js.
    Si la mise à jour ajoute des courses au catalogue : mettre leur date d'ajout dans « courses ». La ligne « 6 nouvelles courses… » s'écrit alors toute seule, avec le vrai nombre. */
 const NOUVEAU=[
-  {v:'V2',d:'2026-12-28',L:['Ajoute une activité sous ta prochaine séance : pompes, gainage, vélo… Le coach en tient compte.','Renforcement : touche un exercice pour voir le geste en images. D’autres dessins arrivent.','Ajoute une séance à ton agenda : Google Agenda s’ouvre déjà rempli.','Coach : suis ton cœur à allure égale, d’une course à l’autre.','Sauvegarde tes notes en un geste, avec un rappel discret si tu oublies.']}];
+  {v:'V2',d:'2026-12-28',t:'La V2 est là !',i:'Ton coach passe à la vitesse supérieure.',L:['Tout compte.|Pompes, gainage, vélo : ajoute-les, ton coach s’adapte.','Fini les exercices mystère.|Touche un nom, le geste s’anime sous tes yeux. D’autres arrivent.','Zéro séance oubliée.|Envoie-les dans ton agenda en quelques secondes.','Ta forme se voit.|Suis ton cœur à allure égale, course après course.','Tes notes à l’abri.|Une sauvegarde chiffrée, dans ton Drive.']}];
 const versionA=()=>NOUVEAU[0].v;
 let boiteN=null,aVoir=null;
 /* Ce que ce téléphone n'a pas encore vu : rien à la première installation, tout ce qui a été sauté sinon */
 const manqueesN=vue=>{const i=NOUVEAU.findIndex(n=>n.v===vue);return i<0?NOUVEAU:NOUVEAU.slice(0,i)};
 function demarreN(){const vue=memoire.reglages.vue;if(!memoire.tables.mois){if(vue!==versionA())regle('vue',versionA());return}const L=manqueesN(vue);if(L.length){aVoir=L;montreN()}}
 const occupeN=()=>saisie()||formS.some(o=>o.sale)||!!iq('#rt-texte').value.trim()||!!document.querySelector('dialog[open]')||!!document.activeElement?.matches('input,textarea,select,[contenteditable]')||document.hidden;
-const listeN=n=>{const u=elt('ul','');k=n.courses?RACES.filter(r=>r.ajout===n.courses).length:0;u.append(...[...n.L,...(k?[`${k} nouvelle${k>1?'s':''} course${k>1?'s':''} dans la liste. Tu les retrouves en haut de Courses.`]:[])].map(t=>elt('li','',t)));return u};
+const listeN=n=>{const u=elt('ul','');k=n.courses?RACES.filter(r=>r.ajout===n.courses).length:0;u.append(...[...n.L,...(k?[`${k} nouvelle${k>1?'s':''} course${k>1?'s':''} dans la liste. Tu les retrouves en haut de Courses.`]:[])].map(t=>{const [a,b]=t.split('|'),l=elt('li','',b?'':a);if(b)l.append(elt('b','',a),' '+b);return l}));return u};
 /* Notée vue avant de fermer : une relance en attente ne peut pas la rouvrir entre les deux */
 const vuN=()=>{if(aVoir){aVoir=null;regle('vue',versionA())}},fermeN=()=>{vuN();boiteN.close()};
-function montreN(){if(!aVoir||occupeN())return;const [n,...av]=aVoir,B=(c,t,f)=>{const b=elt('button',c,t);b.type='button';b.addEventListener('click',f);return b},c=elt('div','fex-c'),i=elt('div','fex-i'),h=elt('h2','',`Nouveautés de la ${n.v}`),ro=elt('div','ro');h.id='nv-t';h.tabIndex=-1;
+function montreN(){if(!aVoir||occupeN())return;const [n,...av]=aVoir,B=(c,t,f)=>{const b=elt('button',c,t);b.type='button';b.addEventListener('click',f);return b},c=elt('div','fex-c'),i=elt('div','fex-i'),h=elt('h2','',n.t||`Nouveautés de la ${n.v}`),ro=elt('div','ro');h.id='nv-t';h.tabIndex=-1;
   if(!boiteN){boiteN=elt('dialog','fex nouv');boiteN.setAttribute('aria-labelledby','nv-t');/* Vue seulement une fois refermée : une app coupée en plein milieu la remontrera */boiteN.addEventListener('cancel',vuN);boiteN.addEventListener('close',vuN);iq('#app').append(boiteN)}
-  i.append(h,listeN(n));if(av.length){i.append(elt('h3','','Et depuis ta dernière version'));for(const x of av)i.append(elt('b','',x.v),listeN(x))}
+  i.append(h);if(n.i)i.append(elt('p','',n.i));i.append(listeN(n));if(av.length){i.append(elt('h3','','Et depuis ta dernière version'));for(const x of av)i.append(elt('b','',x.v),listeN(x))}
   ro.append(B('bt','C’est parti',fermeN),B('bt b2','Faire un retour',()=>{fermeN();ouvre('reglages',true);const d=deplie('#retour');d.open=true;d.scrollIntoView({block:'start'});iq('#rt-texte').focus({preventScroll:true})}));
-  i.append(elt('p','mu','N’hésite pas à faire tes retours, ça aide à améliorer l’app.'),ro);c.append(i);boiteN.replaceChildren(c);boiteN.showModal();h.focus()}
+  i.append(elt('p','mu','Une idée, un souci ? La prochaine version se construit avec toi.'),ro);c.append(i);boiteN.replaceChildren(c);boiteN.showModal();h.focus()}
 /* Reportée pendant une saisie : on réessaie quand elle est finie */
 document.addEventListener('visibilitychange',()=>setTimeout(montreN,400));document.addEventListener('focusout',()=>setTimeout(montreN,1500));dash.onData(()=>{if(aVoir)setTimeout(montreN,1500)});
 iq('#nv-v').textContent=`Tu as la ${versionA()}`;iq('#nv-liste').append(...NOUVEAU.flatMap(n=>[elt('h3','',`${n.v}, ${new Date(n.d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`),listeN(n)]));
