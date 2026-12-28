@@ -11,7 +11,7 @@ async function ouvreSauve(f,mdp){if(f.version!==1||!f.sel||!f.iv||!f.donnees||!(
   const o=JSON.parse(t),r=await importe(t);if(o.reglages?.code)await regle('code',o.reglages.code);await regle('finZip',o.reglages?.finZip||null);if(o.reglages?.theme)await regle('theme',o.reglages.theme);await poseMdp(mdp);await regle('sauve',Date.parse(f.cree)||Date.now());return r}
 /* Partage vers Drive ou autre ; à défaut, téléchargement. L'extension .txt est la seule que le partage d'Android accepte ici. */
 async function sauve(partage){
-  if(!memoire.reglages.coffre){ouvre('reglages',true);iq('#mdp-bloc').scrollIntoView({block:'center'});iq('#mdp-1').focus();dit('Choisis d’abord un mot de passe de sauvegarde.',true);return}
+  if(!memoire.reglages.coffre){ouvre('reglages',true);iq('#mdp-changer').open=true;iq('#mdp-bloc').scrollIntoView({block:'center'});iq('#mdp-1').focus();dit('Choisis d’abord un mot de passe de sauvegarde.',true);return}
   dit('Chiffrement…');const f=new File([await fichierSauve()],'sauvegarde-suivi-'+auj()+'.txt',{type:'text/plain'});
   if(partage&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});await regle('sauve',Date.now());dit('Sauvegarde envoyée. Vérifie qu’elle est bien arrivée dans Drive.');return}catch(e){if(e.name==='AbortError'){dit('');return}}}
   const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);await regle('sauve',Date.now());dit('Sauvegarde chiffrée dans tes téléchargements. Range-la dans Drive : sur ce téléphone seul, elle ne te protège pas.')}
