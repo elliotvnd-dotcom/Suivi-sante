@@ -1,5 +1,6 @@
 /* Nouveautés : ce qui a changé, montré une seule fois après une mise à jour, puis gardé dans Réglages.
-   À chaque publication : ajouter une entrée EN HAUT de la liste (numéro, date, 2 à 4 lignes courtes, en mots simples), puis changer VERSION dans sw.js. */
+   À chaque publication : ajouter une entrée EN HAUT de la liste (numéro, date, 2 à 4 lignes courtes, en mots simples), puis changer VERSION dans sw.js.
+   Si la mise à jour ajoute des courses au catalogue : mettre leur date d'ajout dans « courses ». La ligne « 6 nouvelles courses… » s'écrit alors toute seule, avec le vrai nombre. */
 const NOUVEAU=[
   {v:'V2',d:'2026-12-28',L:['Ajoute une activité sous ta prochaine séance : pompes, gainage, vélo… Le coach en tient compte.','Renforcement : touche un exercice pour voir le geste en images. D’autres dessins arrivent.','Coach : suis ton cœur à allure égale, d’une course à l’autre.','Sauvegarde tes notes en un geste, avec un rappel discret si tu oublies.']}];
 const versionA=()=>NOUVEAU[0].v;
@@ -8,7 +9,7 @@ let boiteN=null,aVoir=null;
 const manqueesN=vue=>{const i=NOUVEAU.findIndex(n=>n.v===vue);return i<0?NOUVEAU:NOUVEAU.slice(0,i)};
 function demarreN(){const vue=memoire.reglages.vue;if(!memoire.tables.mois){if(vue!==versionA())regle('vue',versionA());return}const L=manqueesN(vue);if(L.length){aVoir=L;montreN()}}
 const occupeN=()=>saisie()||formS.some(o=>o.sale)||!!iq('#rt-texte').value.trim()||!!document.querySelector('dialog[open]')||!!document.activeElement?.matches('input,textarea,select,[contenteditable]')||document.hidden;
-const listeN=n=>{const u=elt('ul','');u.append(...n.L.map(t=>elt('li','',t)));return u};
+const listeN=n=>{const u=elt('ul','');k=n.courses?RACES.filter(r=>r.ajout===n.courses).length:0;u.append(...[...n.L,...(k?[`${k} nouvelle${k>1?'s':''} course${k>1?'s':''} dans la liste. Tu les retrouves en haut de Courses.`]:[])].map(t=>elt('li','',t)));return u};
 /* Notée vue avant de fermer : une relance en attente ne peut pas la rouvrir entre les deux */
 const vuN=()=>{if(aVoir){aVoir=null;regle('vue',versionA())}},fermeN=()=>{vuN();boiteN.close()};
 function montreN(){if(!aVoir||occupeN())return;const [n,...av]=aVoir,B=(c,t,f)=>{const b=elt('button',c,t);b.type='button';b.addEventListener('click',f);return b},c=elt('div','fex-c'),i=elt('div','fex-i'),h=elt('h2','',`Nouveautés de la ${n.v}`),ro=elt('div','ro');h.id='nv-t';h.tabIndex=-1;
