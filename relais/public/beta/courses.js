@@ -17,6 +17,9 @@ const courseAv=c=>{const A=chaine().find(m=>m.date<principale().debut&&Math.abs(
 function modele(avant,debut){const X=toutesC().filter(x=>x.id<avant&&x.date>=debut&&x.fc!=null&&x.km>=3&&bosse(x)<=15);if(X.length<10)return null;
   const V=X.map(x=>60/x.allure),Y=X.map(x=>x.fc),mv=moyC(V,x=>x),my=moyC(Y,x=>x);let vv=0,vy=0;V.forEach((v,i)=>{vv+=(v-mv)**2;vy+=(v-mv)*(Y[i]-my)});const b=vy/vv,a=my-b*mv;let r=0,t=0;V.forEach((v,i)=>{r+=(Y[i]-a-b*v)**2;t+=(Y[i]-my)**2});
   if(!(b>0)||1-r/t<.35)return null;return {n:X.length,sd:Math.sqrt(r/(X.length-2)),fc:al=>a+b*60/al,al:fc=>60/((fc-a)/b),min:Math.min(...V),max:Math.max(...V)}}
+/* Écart entre le cœur d'une course et celui que tu as d'habitude à cette allure : un seul calcul pour le commentaire, le suivi et le point du coach. Sorties plates seulement, à une allure déjà courue. */
+let rfT=null,rfM=new Map();function refC(c){const T=toutesC();if(rfT!==T){rfT=T;rfM=new Map()}if(rfM.has(c.id))return rfM.get(c.id);let r=null;
+  if(c.fc!=null&&c.km>=3&&bosse(c)<=15){const M=modele(c.id,plus(c.date,-365)),v=60/c.allure;if(M&&v>=M.min*.95&&v<=M.max*1.05)r={M,f:M.fc(c.allure),e:c.fc-M.fc(c.allure)}}rfM.set(c.id,r);return r}
 const arr5=x=>Math.round(x*12)/12,signe=(n,u)=>(n>0?'+':'−')+nb(Math.abs(n))+u,ordre=n=>n===1?'1re':n+'e';
 /* Allure qui garde le cœur sous 150 bpm : la référence, corrigée par l'écart moyen des dernières courses (forme du moment) */
 function allure150(c){const L=toutesC().filter(x=>x.id<=c.id&&x.date>=plus(c.date,-60)&&x.fc!=null&&x.km>=3&&bosse(x)<=15).slice(-3),M=modele(c.id,plus(c.date,-365));if(!M||!L.length)return null;
@@ -36,8 +39,8 @@ function commente(c){
     else if(rapide){const z=((p?.bpm||'').match(/\d+/g)||[]).map(Number);if(c.z)I.L.push(c.z[3]+c.z[4]>=300?`${dureeC((c.z[3]+c.z[4])/60)} de travail en zones 4 et 5 : l’intensité recherchée est là.`:'Peu de temps en zones 4 et 5 : l’intensité recherchée n’est pas atteinte.');else if(z.length>=2&&K.length){const n=K.filter(k=>k.fc>=z[0]).length;I.L.push(`${n} kilomètre${n>1?'s':''} à ${z[0]} bpm ou plus.`)}}
     if(c.te!=null)I.L.push(`Effet d’entraînement : ${nb(c.te,1)} sur 5 en aérobie${c.tean?`, ${nb(c.tean,1)} en anaérobie`:''}${facile&&c.te>=4?'. C’est beaucoup pour une sortie facile':''}.`)}
   /* 2. Effort face à ta référence */
-  const M=plat&&!rapide&&!jourJ&&c.fc!=null&&c.km>=3?modele(c.id,plus(c.date,-365)):null,v=60/c.allure;let ecart=null,cible=null;
-  if(M&&v>=M.min*.95&&v<=M.max*1.05){const E=sec('Effort pour cette allure'),f=M.fc(c.allure);ecart=c.fc-f;const net=Math.abs(ecart)>=M.sd;
+  const RF=!rapide&&!jourJ?refC(c):null,M=RF?.M;let ecart=null,cible=null;
+  if(RF){const E=sec('Effort pour cette allure'),f=RF.f;ecart=RF.e;const net=Math.abs(ecart)>=M.sd;
     E.L.push(`À ${al(c.allure)} /km, ton cœur bat d’habitude vers ${nb(f)} bpm (calculé sur ${M.n} sorties en un an, à ${nb(M.sd)} bpm près). Ici : ${nb(c.fc)}, soit ${Math.abs(ecart)<1?'pareil':signe(ecart,' bpm')}.`);
     E.L.push(net?ecart>0?'Cet écart est net : l’effort t’a coûté plus que d’habitude. Causes fréquentes : fatigue, reprise après une coupure, chaleur, vent ou terrain mou.':'Cet écart est net : tu cours à cette allure avec moins d’effort que d’habitude. C’est un signe de bonne forme, ou de conditions favorables.':'C’est dans ta variation normale.');
     const R=T.filter(x=>x.id<c.id&&x.date>=plus(c.date,-90)&&x.fc!=null&&x.km>=3&&bosse(x)<=15).slice(-3);if(R.length===3){const m=moyC(R,x=>x.fc-M.fc(x.allure));if(net&&m*ecart>0&&Math.abs(m)>=M.sd*.7)E.L.push(`Tes 3 sorties précédentes montraient déjà ${signe(m,' bpm')} en moyenne : c’est une tendance, pas un accident.`);else if(net&&Math.abs(m)<M.sd*.5)E.L.push('Tes 3 sorties précédentes étaient dans ta normale : l’écart est propre à ce jour.')}
