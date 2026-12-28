@@ -11,7 +11,7 @@ function deplaceP(P){const M=deplM(),k=JSON.stringify(M);if(deplT[0]===P&&deplT[
 const typeD=p=>deplM()[p.id]?.doux?planBase().find(x=>x.id===p.id)?.type||p.type:p.type,dureD=t=>t==='Course'||t==='Sortie longue'||INT.includes(t);
 function rangeD(p,d){const J=auj(),P=dash.data('plan').data,F=faites(),MM=mesurees(),l=p.debut,z=plus(l,6),a=l<J?J:l,S=P.filter(x=>x.debut===l&&x.km&&x!==p),fixe=x=>F.has(x.id)||x.type==='Course'||x.date<J,L=S.filter(x=>!fixe(x));
   /* Jours durs déjà joués ou qui ne bougent pas, semaines voisines comprises */
-  const dur=new Set(P.filter(x=>x.km&&x!==p&&!L.includes(x)&&dureD(x.type)&&(F.has(x.id)||x.date>=J)).map(x=>MM.get(x.id)?.date||x.date));for(const c of toutesC())if(c.date>=plus(l,-1)&&effortF(c)>=5)dur.add(c.date);
+  const dur=new Set(P.filter(x=>x.km&&x!==p&&!L.includes(x)&&dureD(x.type)&&(F.has(x.id)||x.date>=J)).map(x=>MM.get(x.id)?.date||x.date));for(const c of toutesC())if(c.date>=plus(l,-1)&&effortF(c)>=5)dur.add(c.date);for(const x of autresF())if(x.date>=plus(l,-1)&&dureA(x))dur.add(x.date);
   const occ=new Set([...S.filter(x=>x.type==='Course').map(x=>x.date),...toutesC().filter(c=>c.date>=l&&c.date<=z).map(c=>c.date),...S.filter(x=>F.has(x.id)).map(x=>x.date)]),jours=d3.range(7).map(i=>plus(l,i)).filter(x=>x>=a&&!occ.has(x));
   if(d<a)return {non:'Ce jour est passé.'};if(!jours.includes(d))return {non:'Il y a déjà une course ce jour-là.'};if(jours.length<L.length+1)return {non:'Il ne reste pas assez de jours libres cette semaine.'};
   const colle=T=>{const H=T.filter(([x])=>dureD(typeD(x))),R=[];H.forEach(([x,u],i)=>{for(const v of dur)if(Math.abs(ecartJ(u,v))<=1)R.push([x,null]);for(const [y,v] of H.slice(i+1))if(Math.abs(ecartJ(u,v))<=1)R.push([x,y])});return R};
