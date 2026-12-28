@@ -13,7 +13,7 @@ salle:[RENFO.salle,
  ['Squat ou presse : 4 × 4, lourd','Soulevé de terre roumain : 4 × 5, lourd','Fentes bulgares avec charge : 4 × 5 par jambe','Descentes de marche lentes avec charge : 3 × 8 par jambe, plus lourd, pour les descentes','Mollets, jambe tendue puis pliée : 4 × 6, lourd','Sauts sur une jambe, sur place : 3 × 10 par jambe','Gainage de côté, jambe du dessus levée : 3 × 30 s'],
  ['Squat ou presse : 4 × 3, très lourd pour toi','Soulevé de terre roumain : 4 × 4, lourd','Fentes bulgares avec charge : 4 × 5 par jambe, lourd','Descentes de marche lentes avec charge : 4 × 6 par jambe, pour les descentes','Mollets, jambe tendue puis pliée : 4 × 5, lourd','Sauts vers l’avant, réception souple : 3 × 6','Gainage de côté, jambe du dessus levée : 3 × 40 s']]};
 /* Séances faites : cochées dans le programme, le journal ou les habitudes, ou ajoutées à la charge */
-const rfFait=l=>new Set([...faitR(l),...autresF().filter(x=>x.type==='Renforcement'&&x.date>=l&&x.date<=plus(l,6)).map(x=>x.date)]).size;
+const rfFait=l=>new Set([...faitR(l),...joursRfA(l)]).size;
 function rfBloc(l){const P=dash.data('plan').data,d=lundiD(P[0].debut),k=Math.floor(ecartJ(l,d)/21),S=w=>P.filter(p=>p.debut===w),blocs=[];if(k<0)return {niv:1,k:0,fait:0,prevu:6,but:4,fin:plus(d,21)};let niv=1,sens=0;
   for(let i=0;i<=k;i++){let f=0,p=0;for(let w=0;w<3;w++){const s=plus(d,7*(3*i+w)),x=S(s);if(!x.length)continue;p+=renfoS(x).length;f+=Math.min(2,rfFait(s))}const but=Math.ceil(p*2/3);if(i<k){const a=niv;if(p&&f>=but)niv=Math.min(4,niv+1);else if(p&&!f)niv=Math.max(1,niv-1);sens=niv-a}else blocs.push({f,p,but})}
   const b=blocs[0];return {niv,k,fait:b.f,prevu:b.p,but:b.but,fin:plus(d,21*(k+1)),sens}}

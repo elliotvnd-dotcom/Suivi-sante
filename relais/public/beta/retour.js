@@ -3,7 +3,7 @@
 const EX={bug:'Ce que tu faisais, ce qui s’est passé, ce que tu attendais…',idee:'Ce que tu aimerais pouvoir faire…',coach:'Trop facile, trop dur, pas adapté : quelle séance, et pourquoi ?',autre:'Ce que tu veux…'};
 const choix2=v=>{type=v;document.querySelectorAll('[data-rt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rt===v));t.placeholder=EX[v]};document.querySelectorAll('[data-rt]').forEach(x=>x.addEventListener('click',()=>choix2(x.dataset.rt)));choix2(type);
 const u=navigator.userAgent,appareil=/iPhone|iPad/.test(u)?'iPhone'+(u.match(/OS (\d+)/)?' iOS '+u.match(/OS (\d+)/)[1]:''):/Android/.test(u)?'Android '+(u.match(/Android (\d+)/)?.[1]||''):'Ordinateur';
-const version=async()=>document.documentElement.dataset.beta?'bêta '+document.documentElement.dataset.beta:(await caches?.keys?.().catch(()=>[])||[]).filter(k=>/^(suivi|essai)-/.test(k)&&k.startsWith(location.pathname.includes('/essai/')?'essai':'suivi')).at(-1)||'inconnue';
+const version=async()=>versionA()+' · '+(document.documentElement.dataset.beta?'bêta '+document.documentElement.dataset.beta:(await caches?.keys?.().catch(()=>[])||[]).filter(k=>/^(suivi|essai)-/.test(k)&&k.startsWith(location.pathname.includes('/essai/')?'essai':'suivi')).at(-1)||'inconnue');
 const NOMT={bug:'Un problème',idee:'Une idée',coach:'Mes séances',autre:'Autre'},etat=(x,ko)=>{e.textContent=x;e.className=ko?'ko':'ok';e.hidden=!x};
 D('#rt-joint').textContent=`Avec ton message partent seulement ton prénom si tu l’écris, la version de l’app et « ${appareil} ». Tes mesures, tes courses et ton journal restent sur ton téléphone.`;
 D('#retour').addEventListener('toggle',()=>{if(!p.value)p.value=memoire.reglages.prenom||''});
