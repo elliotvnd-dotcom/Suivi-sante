@@ -7,7 +7,7 @@ function etatReglages(){
   D('#r-garmin').textContent=plein?`Données ${appleS()?'Apple Santé':'Garmin'} jusqu’au `+quandL(memoire.tables.mois.at(-1).jusquau+'T12:00:00')+'. Dernier import : '+quandL(r.importe)+'.':'';
   D('#r-sauve').textContent=(n?`${n} élément${n>1?'s':''} enregistré${n>1?'s':''} : coches, journal et réglages. `:'Aucune note personnelle pour l’instant. ')+'Dernière sauvegarde : '+quandL(r.sauve)+'.';
   
-  D('#mdp-etat').textContent=r.coffre?'Mot de passe défini : tes sauvegardes sont chiffrées.':'Choisis un mot de passe : sans lui, personne ne pourra lire tes sauvegardes.';D('#mdp-titre').className=r.coffre?'':'bt';D('#mdp-titre').textContent=r.coffre?'Changer le mot de passe':'Créer le mot de passe';D('#sauve-boutons').hidden=!r.coffre;
+  D('#mdp-etat').textContent=r.coffre?'Mot de passe défini : tes sauvegardes sont chiffrées.':'Pas encore de mot de passe : tu le choisiras à ta première sauvegarde.';D('#mdp-titre').textContent=r.coffre?'Changer le mot de passe':'Créer le mot de passe à l’avance';
   D('#code-form').hidden=!!r.code;D('#code-retirer').hidden=!r.code;D('#code-r').textContent=r.code?'Activé':'Protéger tes pages par un code';D('#code-etat').textContent=r.code?'Un code protège la page Journal.':'Sans code, toute personne qui a ton téléphone déverrouillé peut lire ton journal.';theme()}
 document.addEventListener('reglages',etatReglages);
 const dit=(t,ko)=>{document.querySelectorAll('.message').forEach(e=>{e.textContent=t;e.className='message '+(ko?'ko':'ok');e.hidden=!t})};
