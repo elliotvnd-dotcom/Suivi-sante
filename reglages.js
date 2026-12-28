@@ -2,11 +2,11 @@
 const D=s=>document.querySelector(s),quandL=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'jamais';
 function theme(){const t=memoire.reglages.theme||'clair',s=nuitS()||t==='sombre'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=s?'sombre':'clair';apparence();D('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--haut').trim();document.querySelectorAll('[data-theme-choix]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeChoix===t))}
 function etatReglages(){
-  const plein=!!memoire.tables.mois,n=Object.keys(memoire.perso).length,r=memoire.reglages,vieux=n>0&&r.modifie&&(!r.sauve||r.modifie>r.sauve)&&Date.now()-(r.sauve||r.premier||r.modifie)>7*864e5;
+  const plein=!!memoire.tables.mois,n=Object.keys(memoire.perso).length,r=memoire.reglages;rendRappel();
   document.body.classList.toggle('vide',!plein);D('#accueil').hidden=plein;if(appleS())document.documentElement.dataset.source='apple';else delete document.documentElement.dataset.source;if(appleS()&&D('#ind').selectedOptions[0]?.hidden!==true){for(const o of D('#ind').options)o.hidden=o.disabled=['batterie','score','stress_nuit','stress_soir','stress_jour'].includes(o.value);if(D('#ind').selectedOptions[0]?.disabled)D('#ind').value='heures'}repriseN();D('#app').hidden=!plein;
   D('#r-garmin').textContent=plein?`Données ${appleS()?'Apple Santé':'Garmin'} jusqu’au `+quandL(memoire.tables.mois.at(-1).jusquau+'T12:00:00')+'. Dernier import : '+quandL(r.importe)+'.':'';
   D('#r-sauve').textContent=(n?`${n} élément${n>1?'s':''} enregistré${n>1?'s':''} : coches, journal et réglages. `:'Aucune note personnelle pour l’instant. ')+'Dernière sauvegarde : '+quandL(r.sauve)+'.';
-  D('#rappel').hidden=!vieux;D('#rappel p').textContent=r.coffre?'Ta dernière sauvegarde a plus d’une semaine.':'Tes notes ne sont que sur ce téléphone. Protège-les par une sauvegarde.';
+  
   D('#mdp-etat').textContent=r.coffre?'Mot de passe défini : tes sauvegardes sont chiffrées.':'Choisis un mot de passe : sans lui, personne ne pourra lire tes sauvegardes.';D('#mdp-titre').className=r.coffre?'':'bt';D('#mdp-titre').textContent=r.coffre?'Changer le mot de passe':'Créer le mot de passe';D('#sauve-boutons').hidden=!r.coffre;
   D('#code-form').hidden=!!r.code;D('#code-retirer').hidden=!r.code;D('#code-r').textContent=r.code?'Activé':'Protéger tes pages par un code';D('#code-etat').textContent=r.code?'Un code protège la page Journal.':'Sans code, toute personne qui a ton téléphone déverrouillé peut lire ton journal.';theme()}
 document.addEventListener('reglages',etatReglages);
@@ -59,4 +59,4 @@ document.querySelectorAll('details.pli').forEach(d=>d.addEventListener('toggle',
 /* Changement de taille ou de jour */
 let large=innerWidth,jourVu=auj(),att;addEventListener('resize',()=>{if(innerWidth===large)return;large=innerWidth;clearTimeout(att);att=setTimeout(()=>dash.redessine(),120)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auj()!==jourVu){jourVu=auj();if(!touche){D('#j-date').value=jourVu}if(!iTouche)iCharge(jourVu);dash.change()}});
-demarre().then(()=>{coffreFerme=!!memoire.reglages.code;rendVerrou();etatReglages();etatGarmin();dash.redessine();ouvreG()}).catch(()=>{D('#accueil').hidden=false;dit('Le stockage de ce navigateur est bloqué. Ouvre l’application dans Chrome, hors navigation privée.',true)});
+demarre().then(()=>{coffreFerme=!!memoire.reglages.code;rendVerrou();etatReglages();etatGarmin();dash.redessine();ouvreG();demarreN()}).catch(()=>{D('#accueil').hidden=false;dit('Le stockage de ce navigateur est bloqué. Ouvre l’application dans Chrome, hors navigation privée.',true)});

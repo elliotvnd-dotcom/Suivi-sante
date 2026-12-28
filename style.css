@@ -306,3 +306,8 @@ button.ex{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-i
 .s :is(#a-act,#c-act) :is(.mu,b){overflow-wrap:anywhere}.act-deja{display:block;padding-left:68px;font-weight:600;color:var(--accent)}
 /* Cœur à allure égale */
 .s ul.coeur-l{list-style:none;margin:10px 0 0;padding:0}.s ul.coeur-l>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;margin:0;padding:8px 0;border-top:1px solid var(--color-border-line)}.coeur-l>li>span:last-child{grid-column:2;grid-row:1/3;align-self:center;font-weight:600}.coeur-l>li>.mu{font-size:14px}
+.coeur-g{position:relative;min-height:190px}
+/* Nouveautés et rappel de sauvegarde */
+.nouv h2:focus{outline:none}.nouv li+li{margin-top:4px}.s #nv-liste{display:grid;gap:8px}.s #nv-liste ul{margin:0;padding-inline-start:20px}
+.avis p b,.avis p span{display:block}.avis.fort{background:var(--corail);color:var(--sur-corail)}.s .avis.fort .bt{background:var(--sur-corail);border-color:var(--sur-corail);color:#fff}.s .avis.fort .lien{color:inherit}.s .avis .lien{min-height:44px}
+.engr.point::after{content:"";position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--corail);border:2px solid var(--haut)}
