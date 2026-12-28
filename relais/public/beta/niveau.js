@@ -29,6 +29,12 @@ function coeur(){const K=ok('kilometres')?dash.data('kilometres').data:[],C=tout
 const zB=v=>Math.round(v*coeur().r),zTx=(t,tous)=>t.replace(tous?/\b1[3-7]\d\b/g:/\b1[3-7]\d(?=(?:-1[3-7]\d)? bpm)/g,x=>zB(+x));
 const zP=P=>coeur().r===1?P:P.map(p=>({...p,bpm:zTx(p.bpm||'',true),detail:zTx(p.detail||'')}));
 
+/* Part d'une course sous ton plafond facile. Le temps sous 150 bpm est compté à la lecture de la montre ; quand ton plafond est décalé, on compte les kilomètres. */
+function sousP(c){const b=zB(150);if(b===150)return c.sous150==null?null:{q:c.sous150,t:nb(c.sous150)+' %',d:`${nb(c.sous150)} % du temps sous 150 bpm.`,u:'du temps'};const K=(ok('kilometres')?dash.data('kilometres').data:[]).filter(k=>k.id===c.id&&k.fc&&k.metres>=900),n=K.filter(k=>k.fc<=b).length;return K.length?{q:100*n/K.length,t:`${n} km sur ${K.length}`,d:`${n} kilomètre${n>1?'s':''} sur ${K.length} sous ${b} bpm.`,u:'des kilomètres'}:null}
+/* Les mois sont calculés à 150 bpm à la lecture : même plafond décalé pour les sorties faciles */
+const moisP=M=>{const b=zB(150);if(b===150)return M;const C=toutesC();return M.map(m=>{const L=C.filter(c=>c.date.startsWith(m.mois));return L.some(c=>c.fc!=null)?{...m,faciles:Math.round(100*L.filter(c=>c.fc!=null&&c.fc<=b).length/L.length)}:m})};
+dash.onData(()=>document.querySelectorAll('[data-zb]').forEach(e=>{e.textContent=zB(+e.dataset.zb)}));
+
 /* Coach : « Ton point de départ » */
 dash.draw('depart',el=>{const N=niveau(),M=principale(),ch=choix(),Z=coeur(),n1=v=>nb(v,v%1?1:0);el.replaceChildren();const p=(t,c='')=>el.append(elt('p',c,t));if(!toutesC().length){p('Aucune course mesurée pour l’instant : les programmes démarrent en douceur.');return}
   const g=elt('div','cg deux');for(const [t,v] of [['Kilomètres par semaine',nb(N.moy,1)],['Sorties par semaine',nb(N.freq,1)],['Semaines sans courir',N.vides+' sur 8'],['Plus longue sortie, 30 jours',n1(Math.round(N.long*10)/10)+' km']]){const x=elt('div','');x.append(elt('small','',t),elt('b','',v));g.append(x)}el.append(g);
