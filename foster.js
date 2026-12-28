@@ -49,7 +49,7 @@ let tenuF=null;const aNoter=()=>{const c=toutesC().at(-1);return c&&c.date>=plus
 dash.onData(()=>{const n=!!aNoter();iq('#a-effort').hidden=!n;iq('#semaine').classList.toggle('anoter',n)});
 dash.draw('aeffort',el=>{const c=aNoter();if(c)boutonsF(el,c.id,essentiel()?'Quel effort, sur toute la course ?':'Quel effort pour ta course ?',`${jourC(c.date)}, ${nb(c.km,1)} km${essentiel()?'':'. Note la séance entière, pas son moment le plus dur. L’idéal : environ 30 minutes après.'}`);const l=c&&ligneR(c);if(l)el.append(l)});
 dash.draw('ceffort',el=>{const c=course();if(!c){el.replaceChildren();return}boutonsF(el,c.id,'Effort de la séance entière','Combien c’était dur, en tout ? Tu peux encore répondre plusieurs jours après.');const n=noteF(c.id)?.r,r=effortF(c),p=seanceDe(c);
-  el.append(elt('p','',`Charge : ${nb(Math.round(c.minutes))} min × ${r} = ${nb(chargeF(c))}${n==null?' (effort estimé d’après ton cœur)':''}.${p&&p.type!=='Course'?` Effort visé : ${cibleF(p)}.`:''}`));const l=ligneR(c)||voulR(c);if(l)el.append(l)});
+  el.append(elt('p','',`Charge de cette sortie : ${nb(chargeF(c))}, soit ${nb(Math.round(c.minutes))} min × effort ${r}${n==null?', estimé d’après ton cœur':''}.${p&&p.type!=='Course'?` Effort visé : ${cibleF(p)}.`:''}`));const l=ligneR(c)||voulR(c);if(l)el.append(l)});
 
 /* Coach : « Ta charge » */
 dash.draw('charge',el=>{const X=etatF(),p=(t,c='')=>el.append(elt('p',c,t));el.replaceChildren(elt('h2','','Ta charge d’entraînement'));
