@@ -42,14 +42,14 @@ function etatF(){const H=historiqueF(),S=H.at(-1),P=H.slice(0,-1),six=Math.round
 /* Saisie de l'effort */
 const poseF=(id,o)=>fiche('effort',id).set(o);
 function boutonsF(el,id,titre,sous){el.replaceChildren(elt('h2','',titre));if(sous)el.append(elt('p','mu',sous));const n=noteF(id)?.r,g=elt('div','rpe'),d=elt('p','mu',n==null?'De 1, très facile, à 10, maximal.':`${n} sur 10 : ${ECHELLE[n].toLowerCase()}.`);g.setAttribute('role','group');g.setAttribute('aria-label','Effort de la séance entière, de 0 à 10');
-  for(let i=1;i<=10;i++){const b=elt('button',i<=3?'r1':i<=6?'r2':'r3',String(i));b.type='button';b.title=ECHELLE[i];b.setAttribute('aria-label',`${i} : ${ECHELLE[i]}`);b.setAttribute('aria-pressed',i===n);b.addEventListener('click',()=>{if(el.dataset.draw==='aeffort')tenuF=id;return poseF(id,{r:i}).catch(()=>{d.className='ko';d.textContent='L’enregistrement a échoué. Réessaie.'})});g.append(b)}
+  for(let i=1;i<=10;i++){const b=elt('button',i<=3?'r1':i<=6?'r2':'r3',String(i));b.type='button';b.title=ECHELLE[i];b.setAttribute('aria-label',`${i} : ${ECHELLE[i]}`);b.setAttribute('aria-pressed',i===n);b.addEventListener('click',()=>{if(el.dataset.draw==='aeffort')tenuF=id;return poseF(id,{...noteF(id),r:i}).catch(()=>{d.className='ko';d.textContent='L’enregistrement a échoué. Réessaie.'})});g.append(b)}
   const e=elt('div','rpe-e');for(const t of ['Facile','Modéré','Dur','Maximal'])e.append(elt('small','',t));el.append(g,e,d)}
 /* Sur l'accueil, la carte reste ouverte après la note, le temps d'ajouter un titre ou un commentaire */
-let tenuF=null;const aNoter=()=>{const c=toutesC().at(-1);return c&&c.date>=plus(auj(),-3)&&(noteF(c.id)==null||tenuF===c.id)?c:null};
+let tenuF=null;const aNoter=()=>{const c=toutesC().at(-1);return c&&c.date>=plus(auj(),-3)&&(noteF(c.id)?.r==null||tenuF===c.id)?c:null};
 dash.onData(()=>{const n=!!aNoter();iq('#a-effort').hidden=!n;iq('#semaine').classList.toggle('anoter',n)});
 dash.draw('aeffort',el=>{const c=aNoter();if(c)boutonsF(el,c.id,essentiel()?'Quel effort, sur toute la course ?':'Quel effort pour ta course ?',`${jourC(c.date)}, ${nb(c.km,1)} km${essentiel()?'':'. Note la séance entière, pas son moment le plus dur. L’idéal : environ 30 minutes après.'}`);const l=c&&ligneR(c);if(l)el.append(l)});
 dash.draw('ceffort',el=>{const c=course();if(!c){el.replaceChildren();return}boutonsF(el,c.id,'Effort de la séance entière','Combien c’était dur, en tout ? Tu peux encore répondre plusieurs jours après.');const n=noteF(c.id)?.r,r=effortF(c),p=seanceDe(c);
-  el.append(elt('p','',`Charge : ${nb(Math.round(c.minutes))} min × ${r} = ${nb(chargeF(c))}${n==null?' (effort estimé d’après ton cœur)':''}.${p&&p.type!=='Course'?` Effort visé : ${cibleF(p)}.`:''}`));const l=ligneR(c);if(l)el.append(l)});
+  el.append(elt('p','',`Charge : ${nb(Math.round(c.minutes))} min × ${r} = ${nb(chargeF(c))}${n==null?' (effort estimé d’après ton cœur)':''}.${p&&p.type!=='Course'?` Effort visé : ${cibleF(p)}.`:''}`));const l=ligneR(c)||voulR(c);if(l)el.append(l)});
 
 /* Coach : « Ta charge » */
 dash.draw('charge',el=>{const X=etatF(),p=(t,c='')=>el.append(elt('p',c,t));el.replaceChildren(elt('h2','','Ta charge d’entraînement'));

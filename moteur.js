@@ -16,6 +16,7 @@ const dash=(()=>{
   const table=id=>{
     if(id==='intime'&&coffreFerme)return {status:'ok',data:[]};
     if(id==='plan'&&memoire.tables.plan)return {status:'ok',data:planActif().map(p=>{const a=memoire.perso['ajustements/'+p.id];return a&&!a.refus&&a.titre?{...p,...a,avant:p}:p})};
+    if(id==='mois'&&memoire.tables.mois)return {status:'ok',data:moisP(memoire.tables.mois)};
     const c=Object.entries(PERSO).find(x=>x[1]===id);
     if(c){const q=c[0]+'/';return {status:'ok',data:Object.keys(memoire.perso).filter(k=>k.startsWith(q)).sort().map(k=>({id:k.slice(q.length),...memoire.perso[k]}))}}
     const t=memoire.tables[id];return t?{status:'ok',data:t}:{status:'vide',data:[]}};
