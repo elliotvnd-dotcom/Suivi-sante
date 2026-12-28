@@ -2,7 +2,7 @@
    À chaque publication : ajouter une entrée EN HAUT de la liste (numéro, date, 2 à 4 lignes courtes, en mots simples), puis changer VERSION dans sw.js.
    Si la mise à jour ajoute des courses au catalogue : mettre leur date d'ajout dans « courses ». La ligne « 6 nouvelles courses… » s'écrit alors toute seule, avec le vrai nombre. */
 const NOUVEAU=[
-  {v:'V2',d:'2026-12-28',L:['Ajoute une activité sous ta prochaine séance : pompes, gainage, vélo… Le coach en tient compte.','Renforcement : touche un exercice pour voir le geste en images. D’autres dessins arrivent.','Coach : suis ton cœur à allure égale, d’une course à l’autre.','Sauvegarde tes notes en un geste, avec un rappel discret si tu oublies.']}];
+  {v:'V2',d:'2026-12-28',L:['Ajoute une activité sous ta prochaine séance : pompes, gainage, vélo… Le coach en tient compte.','Renforcement : touche un exercice pour voir le geste en images. D’autres dessins arrivent.','Ajoute une séance à ton agenda : Google Agenda s’ouvre déjà rempli.','Coach : suis ton cœur à allure égale, d’une course à l’autre.','Sauvegarde tes notes en un geste, avec un rappel discret si tu oublies.']}];
 const versionA=()=>NOUVEAU[0].v;
 let boiteN=null,aVoir=null;
 /* Ce que ce téléphone n'a pas encore vu : rien à la première installation, tout ce qui a été sauté sinon */
