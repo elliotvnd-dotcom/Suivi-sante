@@ -1,7 +1,7 @@
 /* Catalogue des courses 2027 des Hauts-de-France. Relevé le 26 décembre 2026 auprès des organisateurs, des plateformes d'inscription et de calendriers publics.
    Une ligne : date | statut (c confirmée, a annoncée, e estimée ou sources en désaccord) | nom | ville | département | type (T trail, R route, U urbain) | formats km:D+@prix | prix de l'événement | lien | résumé | ajoutée le (AAAA-MM-JJ, seulement pour une course ajoutée lors d'une mise à jour : elle porte « Nouveau » pendant 30 jours)
    Liens abrégés : a: inscription Adeorun, r: fiche RunRun, l: fiche lille.run, v: fiche running.life, m: fiche Miles Republic */
-const VERIFIE='26 décembre 2026',CATALOGUE=`
+const CATALOGUE=`
 2027-01-09|c|Cross Detox|Le Portel|62|T|3,5,10|8 à 11 €|a:cross-detox
 2027-01-09|c|Le 13 de Blaincourt|Blaincourt-lès-Précy|60|T|7:220,13:400|11 €|a:le-13-de-blaincourt
 2027-01-09|a|Les Foulées de Mons-Boubert|Mons-Boubert|80|R|3,10
@@ -284,11 +284,13 @@ const VERIFIE='26 décembre 2026',CATALOGUE=`
 2027-12-18|e|La 1418 Noctrail|Noyon|60|T|10:270@11,16:360@17,24:620@24|11 à 24 €|r:la-1418-noctrail-2027|Trail de nuit, départ à 19 h. Prix et dénivelés de l'édition 2026.
 2027-12-18|e|Trail nocturne des Remparts|Vervins|02|T|8,12||r:trail-nocturne-des-remparts-de-vervins-2027
 2027-12-19|e|Course de Noël des Moulins|Steenvoorde|59|R|12,21.1||l:course-de-noel-des-moulins-2027`;
-const DEPS={'59':'Nord','62':'Pas-de-Calais','80':'Somme','60':'Oise','02':'Aisne'},TYPES={T:'Trail',R:'Route',U:'Trail urbain'};
-const LIENS={a:s=>[`https://${s}.adeorun.com/`,'Inscription en ligne'],r:s=>['https://runrun.fr/runs/'+s,'Fiche de la course sur RunRun'],l:s=>['https://lille.run/courses/'+s,'Fiche de la course sur lille.run'],v:s=>['https://running.life/fr/evenement/'+s,'Fiche de la course sur running.life'],m:s=>['https://fr.milesrepublic.com/event/'+s,'Fiche et inscription sur Miles Republic']};
-const lienDe=l=>{if(!l)return null;const m=l.match(/^([arlvm]):(.+)$/);return m?LIENS[m[1]](m[2]):[l,/challenge-nord-evasion/.test(l)?'Calendrier du Challenge Nord Évasion':/biloutetrail|runrun/.test(l)?'Fiche de la course':/adeorun|njuko|milesrepublic/.test(l)?'Inscription en ligne':'Site officiel']};
+/* Une région : ses départements et la date de sa dernière vérification. Pour en ajouter une : un fichier de courses comme bretagne.js, une ligne ici, une carte dans carte.js. */
+const REGIONS={hdf:{nom:'Hauts-de-France',des:'des Hauts-de-France',deps:{'59':'Nord','62':'Pas-de-Calais','80':'Somme','60':'Oise','02':'Aisne'},verifie:'26 décembre 2026'},bre:{nom:'Bretagne',des:'de Bretagne',deps:{'22':'Côtes-d’Armor','29':'Finistère','56':'Morbihan'},verifie:'28 décembre 2026'}};
+const DEPS=Object.fromEntries(Object.values(REGIONS).flatMap(r=>Object.entries(r.deps))),regionDe=dep=>Object.keys(REGIONS).find(k=>dep in REGIONS[k].deps),DANS={'59':'le Nord','62':'le Pas-de-Calais','80':'la Somme','60':'l’Oise','02':'l’Aisne','22':'les Côtes-d’Armor','29':'le Finistère','56':'le Morbihan'},TYPES={T:'Trail',R:'Route',U:'Trail urbain'};
+const LIENS={a:s=>[`https://${s}.adeorun.com/`,'Inscription en ligne'],r:s=>['https://runrun.fr/runs/'+s,'Fiche de la course sur RunRun'],l:s=>['https://lille.run/courses/'+s,'Fiche de la course sur lille.run'],v:s=>['https://running.life/fr/evenement/'+s,'Fiche de la course sur running.life'],m:s=>['https://fr.milesrepublic.com/event/'+s,'Fiche et inscription sur Miles Republic'],u:s=>['https://www2.u-trail.com/agenda/courses/'+s+'/','Fiche de la course sur u-Trail'],f:s=>['https://www.finishers.com/course/'+s,'Fiche de la course sur Finishers'],k:s=>['https://www.klikego.com/inscription/'+s,'Inscription en ligne']};
+const lienDe=l=>{if(!l)return null;const m=l.match(/^([arlvmufk]):(.+)$/);return m?LIENS[m[1]](m[2]):[l,/challenge-nord-evasion/.test(l)?'Calendrier du Challenge Nord Évasion':/biloutetrail|runrun/.test(l)?'Fiche de la course':/adeorun|njuko|milesrepublic/.test(l)?'Inscription en ligne':'Site officiel']};
 const sansA=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').toLowerCase(),slugC=s=>sansA(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const RACES=CATALOGUE.trim().split('\n').map(l=>{const [date,statut,nom,ville,dep,type,F,prix,lien,resume,ajout]=l.split('|');return {id:slugC(nom+' '+ville),ajout:ajout?.trim()||'',date,statut,nom,ville,dep,type,prix,lien:lienDe(lien),resume,formats:F?F.split(',').map(f=>{const [,km,d,,p]=f.match(/^([\d.]+)(?::(\d+))?(@([\d.]+))?$/);return {km:+km,dplus:d?+d:null,prix:p?+p:null}}):[]}});
+const RACES=(CATALOGUE.trim()+'\n'+BRETAGNE.trim()).split('\n').map(l=>{const [date,statut,nom,ville,dep,type,F,prix,lien,resume,ajout]=l.split('|');return {id:slugC(nom+' '+ville),ajout:ajout?.trim()||'',date,statut,nom,ville,dep,type,prix,lien:lienDe(lien),resume,formats:F?F.split(',').map(f=>{const [,km,d,,p]=f.match(/^([\d.]+)(?::(\d+))?(@([\d.]+))?$/);return {km:+km,dplus:d?+d:null,prix:p?+p:null}}):[]}}).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 const ID_NTMF='nord-trail-monts-de-flandres-ntmf-saint-jans-cappel';
 /* Temps d'arrivée publiés, par course et format. p : [part des arrivants en %, temps]. Rien n'est estimé : une case vide veut dire qu'aucun chiffre fiable n'a été trouvé. */
 const TEMPS={
