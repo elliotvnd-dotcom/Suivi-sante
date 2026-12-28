@@ -20,7 +20,7 @@ function rfBloc(l){const P=dash.data('plan').data,d=lundiD(P[0].debut),k=Math.fl
 const rfX=l=>RENFOX[monBut().materiel][rfBloc(l).niv-1],rfLeger=l=>dash.data('plan').data.some(p=>p.debut===l&&(p.point||/Allégée|Affûtage/.test(p.phase)));
 const rfNote=l=>rfLeger(l)?'Semaine légère : une série de moins, mêmes charges. ':'';
 const rfSem=()=>{const S=semS();return S&&renfoS(S).length?S[0].debut:null};
-dash.onData(()=>{iq('#e-renfo').hidden=!(ok('plan','courses')&&rfSem())});
+dash.onData(()=>{const l=ok('plan','courses')&&rfSem();iq('#e-renfo').hidden=!l;if(l){const b=rfBloc(l);iq('#e-renfo-r').textContent=`Niveau ${b.niv} sur 4, ${b.fait} séance${b.fait>1?'s':''} sur ${b.prevu}`}});
 dash.draw('renfoc',el=>{const l=rfSem();if(!l)return;const b=rfBloc(l),t=elt('div','tete'),g=elt('span','jauge'),i=elt('i',''),B=(x,m)=>{const q=elt('button','bt b2',x);q.type='button';q.addEventListener('click',()=>fiche('course',cleB()).set({...(memoire.perso['course/'+cleB()]||{}),materiel:m}).catch(()=>{q.textContent='Échec, réessaie'}));return q},r=Math.max(0,b.but-b.fait),q=jourC(b.fin).toLowerCase().replace(/\.$/,'');
   t.append(elt('h2','','Renforcement'),elt('span','mu',`Niveau ${b.niv} sur 4`));i.style.width=Math.min(100,100*b.fait/Math.max(1,b.prevu))+'%';g.append(i);el.replaceChildren(t,g,elt('p','',`${b.fait} séance${b.fait>1?'s':''} faite${b.fait>1?'s':''} sur ${b.prevu} en 3 semaines. `+(b.niv===4?'Tu es au dernier niveau : augmente la charge quand il te reste plus de 2 répétitions.':r?`Encore ${r} pour passer au niveau ${b.niv+1} le ${q}.`:`Niveau ${b.niv+1} gagné, il commence le ${q}.`)));
   if(b.sens<0)el.append(elt('p','mu','Aucune séance au bloc d’avant : tu reprends un niveau plus bas, pour éviter les courbatures.'));
