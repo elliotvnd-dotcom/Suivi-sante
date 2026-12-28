@@ -70,8 +70,9 @@ const ligneR=c=>{const b=bilanC(c);if(!b)return null;const d=elt('div','bilanc')
 const aLire=()=>{const c=ok('courses','plan')&&toutesC().at(-1);return c&&!aNoter()&&c.date>=plus(auj(),-2)&&noteF(c.id)?.r!=null&&memoire.reglages.retourlu!==c.id?c:null};
 dash.onData(()=>{iq('#a-bilan').hidden=!aLire()});
 dash.draw('abilan',el=>{const c=aLire();el.replaceChildren();if(!c)return;const b=elt('button','bt b2','J’ai lu');b.type='button';b.addEventListener('click',async()=>{await regle('retourlu',c.id);dash.change()});el.append(elt('h2','',`Ton retour, ${jourC(c.date).toLowerCase()}`),ligneR(c),b)});
-dash.draw('retours',el=>{if(!ok('plan','courses'))return;dash.data('plan');const L=rL,p=Math.round((L.E.reduce((a,e)=>e.m&&!e.non?a*e.m:a,1)-1)*100),t=elt('div','tete');t.append(elt('h2','','Adapté à tes retours'),elt('span','mu',p?`Volume ${p>0?'+':'−'}${Math.abs(p)} %`:'Volume prévu'));el.replaceChildren(t);
+const volR=()=>Math.round((rL.E.reduce((a,e)=>e.m&&!e.non?a*e.m:a,1)-1)*100);
+dash.draw('retours',el=>{if(!ok('plan','courses'))return;dash.data('plan');const L=rL,p=volR(),t=elt('div','tete');t.append(elt('h2','','Adapté à tes retours'),elt('span','mu',p?`Volume ${p>0?'+':'−'}${Math.abs(p)} %`:'Volume prévu'));el.replaceChildren(t);
   const e=L.R.at(-1);if(!e)el.append(elt('p','','Après chaque course, note ton effort et écris un commentaire, même court. Le programme en tient compte dès la séance suivante.'));
   else el.append(elt('p','',`${JLR(e).replace(/^./,x=>x.toUpperCase())} : ${PHR[e.s]}${e.dit?` (${e.dit})`:''}. ${L.E.some(x=>x.id===e.id)?'':suiteR()}`));
   for(const x of L.E.slice(-3).reverse()){const d=elt('div','aj ro'),b=elt('button','bt b2',x.non?'Remettre':'Annuler');b.type='button';b.addEventListener('click',()=>{const N=new Set(annulR());x.non?N.delete(x.id):N.add(x.id);fiche('course','retours').set({annule:[...N]}).catch(()=>{b.textContent='Échec, réessaie'})});d.append(elt('p',x.non?'mu':'',`${jr(x.date)} : ${x.fait}${x.non?' (annulé)':''}.`),b);el.append(d)}});
-dash.onData(()=>{iq('#e-retours').hidden=!ok('plan','courses')||auj()>dash.data('plan').data.at(-1).date});
+dash.onData(()=>{const n=!ok('plan','courses')||auj()>dash.data('plan').data.at(-1).date;iq('#e-retours').hidden=n;if(!n){const p=volR();iq('#e-retours-r').textContent=p?`Volume ${p>0?'+':'−'}${Math.abs(p)} %`:'Volume prévu'}});

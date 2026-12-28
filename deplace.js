@@ -26,7 +26,7 @@ function joursR(S){if(!S.some(p=>p.prevu))return [2,4];const l=S[0].debut,C=new 
 
 /* Le panneau, sous la semaine en cours */
 let depl={on:false,id:null,d:null,dit:''};const seaD=p=>`${kmP(p.km)} km, ${nomS(p).toLowerCase()}`,jD=d=>jourC(d).toLowerCase().replace(/\.$/,'');
-function ouvreD(id){depl={on:true,id:id||null,d:null,dit:''};dash.change();setTimeout(()=>iq('#bouge').scrollIntoView({block:'center',behavior:'smooth'}),60)}
+function ouvreD(id){courteV=null;depl={on:true,id:id||null,d:null,dit:''};dash.change();setTimeout(()=>iq('#bouge').scrollIntoView({block:'center',behavior:'smooth'}),60)}
 iq('#s-bouge').addEventListener('click',()=>ouvreD());
 dash.onData(()=>{const O=ok('plan','courses'),L=O?dash.data('plan').data.filter(bougeD):[];iq('#s-bouge').hidden=!L.length||depl.on;iq('#bouge').hidden=!(depl.on&&O);const l=lundiD(auj()),mv=O&&dash.data('plan').data.some(p=>p.prevu&&p.debut>=l);iq('#bouge-fait').hidden=!mv||depl.on});
 dash.draw('bouge',el=>{const P=dash.data('plan').data,L=P.filter(bougeD),J=auj(),fin=lundiD(J),B=(t,cl,f)=>{const b=elt('button',cl,t);b.type='button';b.addEventListener('click',f);return b},maj=o=>{Object.assign(depl,o);dash.draw('bouge')};let p=L.find(x=>x.id===depl.id);el.replaceChildren();
